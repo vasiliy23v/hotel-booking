@@ -259,7 +259,7 @@ export default function BookingPage() {
     }
   };
 
-  const STAFF_GUEST_ERROR = 'Добавьте хотя бы одного гостя или отметьте галочку на шаге «Даты» и введите имя на шаге «Контакты»';
+  const STAFF_GUEST_ERROR = 'Добавьте хотя бы одного гостя или отметьте «Указать контакты гостя» и введите имя';
   const hasGuestOrContact = () =>
     guests.some((g) => g.name.trim()) || (withContacts && !!manualUserName.trim());
 
@@ -423,30 +423,17 @@ export default function BookingPage() {
       title: 'Даты',
       description: 'Выберите даты',
       content: (
-        <>
-          <DatesStep
-            checkIn={checkIn}
-            checkOut={checkOut}
-            onCheckInChange={handleCheckInChange}
-            onCheckOutChange={handleCheckOutChange}
-            availabilityError={availabilityError}
-            isAvailable={isAvailable}
-            checkingAvailability={checkingAvailability}
-            minDate={new Date()}
-            currentUser={currentUser}
-          />
-          {isStaffUser && (
-            <label className="mt-6 flex items-center gap-3 cursor-pointer select-none">
-              <input
-                type="checkbox"
-                checked={withContacts}
-                onChange={(e) => setWithContacts(e.target.checked)}
-                className="w-5 h-5 rounded border-gray-300 accent-[#6b4a36]"
-              />
-              <span className="text-sm text-gray-700 dark:text-foreground">Указать имя и контакты гостя</span>
-            </label>
-          )}
-        </>
+        <DatesStep
+          checkIn={checkIn}
+          checkOut={checkOut}
+          onCheckInChange={handleCheckInChange}
+          onCheckOutChange={handleCheckOutChange}
+          availabilityError={availabilityError}
+          isAvailable={isAvailable}
+          checkingAvailability={checkingAvailability}
+          minDate={new Date()}
+          currentUser={currentUser}
+        />
       ),
       validate: validateDates,
       errorMessage: 'Выберите даты заезда и выезда (комната должна быть свободна)',
@@ -474,21 +461,35 @@ export default function BookingPage() {
       title: 'Гости',
       description: 'Добавьте гостей',
       content: (
-        <GuestsStep
-          guests={guests}
-          onGuestsChange={setGuests}
-          maxCapacity={room?.maxCapacity || 4}
-          onGuestImageUpload={handleGuestImageUpload}
-          currentUser={currentUser}
-          includeManager={includeManager}
-          onIncludeManagerChange={setIncludeManager}
-        />
+        <>
+          <GuestsStep
+            guests={guests}
+            onGuestsChange={setGuests}
+            maxCapacity={room?.maxCapacity || 4}
+            onGuestImageUpload={handleGuestImageUpload}
+            currentUser={currentUser}
+            includeManager={includeManager}
+            onIncludeManagerChange={setIncludeManager}
+          />
+          {isStaffUser && (
+            <label className="mt-6 flex items-center gap-3 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={withContacts}
+                onChange={(e) => setWithContacts(e.target.checked)}
+                className="w-5 h-5 rounded border-gray-300 accent-[#6b4a36]"
+              />
+              <span className="text-sm text-gray-700 dark:text-foreground">Указать контакты гостя (имя обязательно)</span>
+            </label>
+          )}
+        </>
       ),
       validate: () => {
         // Проверяем, что все гости с именем имеют валидное имя (только латинские буквы)
         const namesOk = guests.every(g => !g.name || /^[A-Za-z\s-]+$/.test(g.name.trim()));
         if (!namesOk) return false;
-        return !isStaffUser || hasGuestOrContact();
+        // Если отмечено «Указать контакты», имя проверит следующий шаг
+        return !isStaffUser || withContacts || guests.some((g) => g.name.trim());
       },
       errorMessage: isStaffUser
         ? STAFF_GUEST_ERROR
@@ -513,8 +514,16 @@ export default function BookingPage() {
     },
   ];
 
-  // Менеджеру шаг «Контакты» показываем только если отмечена галочка на шаге «Даты»
-  const steps = isStaffUser && !withContacts ? allSteps.filter((step) => step.title !== 'Контакты') : allSteps;
+  // Менеджеру шаг «Контакты» идёт после «Гостей» и только если отмечена галочка на шаге «Гости»
+  const byTitle = (title: string) => allSteps.find((step) => step.title === title)!;
+  const steps = isStaffUser
+    ? [
+        byTitle('Даты'),
+        byTitle('Гости'),
+        ...(withContacts ? [byTitle('Контакты')] : []),
+        byTitle('Примечания'),
+      ]
+    : allSteps;
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-background">
