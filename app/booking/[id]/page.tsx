@@ -10,7 +10,6 @@ import { GuestsStep } from '@/components/booking/steps/GuestsStep';
 import { ContactStep } from '@/components/booking/steps/ContactStep';
 import { NotesStep } from '@/components/booking/steps/NotesStep';
 import { RoomUnavailableDialog } from '@/components/booking/RoomUnavailableDialog';
-import { BookingSuccessDialog } from '@/components/booking/BookingSuccessDialog';
 
 export default function BookingPage() {
   const router = useRouter();
@@ -63,7 +62,6 @@ export default function BookingPage() {
   const [isAvailable, setIsAvailable] = useState<boolean | null>(null);
   const [showUnavailableDialog, setShowUnavailableDialog] = useState(false);
   const [unavailableMessage, setUnavailableMessage] = useState('');
-  const [showSuccessDialog, setShowSuccessDialog] = useState(false);
 
   const loadRoom = useCallback(async () => {
     try {
@@ -371,8 +369,21 @@ export default function BookingPage() {
           localStorage.setItem('dashboard_checkOutDate', checkOut);
         }
       }
-      // Показываем попап успешного бронирования вместо немедленного редиректа
-      setShowSuccessDialog(true);
+      // Страница подтверждения брони
+      let hotelName = '';
+      try {
+        if (room?.hotelId) hotelName = (await api.getHotel(room.hotelId)).name;
+      } catch {
+        // название отеля не критично для страницы подтверждения
+      }
+      const confirmParams = new URLSearchParams({
+        room: room?.number || '',
+        in: checkIn,
+        out: checkOut,
+        guests: String(booking.guests.length),
+      });
+      if (hotelName) confirmParams.set('hotel', hotelName);
+      router.push(`/booking/confirmed?${confirmParams.toString()}`);
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Неизвестная ошибка';
       // Показываем дружелюбное сообщение об ошибке
@@ -565,13 +576,6 @@ export default function BookingPage() {
         message={unavailableMessage}
       />
       
-      <BookingSuccessDialog
-        isOpen={showSuccessDialog}
-        onClose={() => {
-          setShowSuccessDialog(false);
-          router.push('/dashboard');
-        }}
-      />
     </div>
   );
 }

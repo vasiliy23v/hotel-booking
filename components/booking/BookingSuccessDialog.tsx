@@ -1,4 +1,5 @@
 'use client';
+/* eslint-disable @next/next/no-img-element */
 
 import { useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -11,7 +12,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { CheckCircle } from 'lucide-react';
+import { serif } from '@/lib/fonts';
 
 interface BookingSuccessDialogProps {
   isOpen: boolean;
@@ -48,28 +49,34 @@ export function BookingSuccessDialog({
 
   return (
     <AlertDialog open={isOpen} onOpenChange={handleOpenChange}>
-      <AlertDialogContent className="max-w-md">
-        <AlertDialogHeader>
-          <AlertDialogTitle className="flex items-center gap-3 text-gray-900 dark:text-gray-100">
-            <div className="shrink-0 w-10 h-10 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
-              <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" />
-            </div>
-            <span>Комната успешно забронирована</span>
+      <AlertDialogContent className="max-w-md gap-0 rounded-3xl border-0 bg-[#faf8f5] p-6 text-center shadow-2xl sm:rounded-3xl sm:p-8">
+        <img
+          src="/booking-success.webp"
+          alt="Уютный отель в снегу"
+          width={610}
+          height={409}
+          className="mx-auto -mt-2 h-auto w-full max-w-xs"
+        />
+        <AlertDialogHeader className="mt-4 space-y-3 text-center sm:text-center">
+          <AlertDialogTitle
+            className={`${serif.className} text-center text-3xl font-semibold tracking-tight text-[#2a1d15]`}
+          >
+            Комната забронирована
           </AlertDialogTitle>
-          <AlertDialogDescription className="text-gray-700 dark:text-gray-300 pt-2 text-base leading-relaxed">
-            Ваше бронирование было успешно создано. Вы можете просмотреть все свои бронирования в разделе &quot;Мои бронирования&quot;.
+          <AlertDialogDescription className="text-center text-lg leading-relaxed text-[#6f625a]">
+            Ждём вас на фестивале. Все свои брони можно посмотреть в разделе «Мои бронирования».
           </AlertDialogDescription>
         </AlertDialogHeader>
-        <AlertDialogFooter className="flex-col sm:flex-row gap-2">
+        <AlertDialogFooter className="mt-7 flex-col gap-3 sm:flex-col sm:justify-center sm:space-x-0">
           <AlertDialogAction
             onClick={handleGoToBookings}
-            className="bg-green-600 hover:bg-green-700 dark:bg-green-700 dark:hover:bg-green-800 text-white w-full sm:w-auto"
+            className="h-14 w-full rounded-full bg-[#7a5136] text-lg font-medium text-white hover:bg-[#633f2a]"
           >
-            Перейти в &quot;Мои бронирования&quot;
+            Мои бронирования
           </AlertDialogAction>
           <AlertDialogAction
             onClick={onClose}
-            className="bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-900 dark:text-gray-100 w-full sm:w-auto"
+            className="mt-0 h-14 w-full rounded-full border border-[#e3cdb4] bg-[#f6eee4] text-lg font-medium text-[#6b4a36] hover:bg-[#efe3d3]"
           >
             Закрыть
           </AlertDialogAction>
@@ -78,4 +85,3 @@ export function BookingSuccessDialog({
     </AlertDialog>
   );
 }
-
