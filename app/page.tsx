@@ -102,7 +102,7 @@ export default function Home() {
             <img
               src="/brand-hotel-v2.png"
               alt="Hotel Drei Bären"
-              className="mx-auto mb-4 w-40"
+              className="mx-auto mb-4 hidden w-40 lg:block"
             />
 
             {registrationToken && (
