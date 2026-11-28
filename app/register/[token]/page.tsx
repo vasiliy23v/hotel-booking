@@ -220,21 +220,16 @@ export default function RegistrationPage() {
   if (!tokenValid) {
     return (
       <AuthShell title="Ссылка устарела" subtitle="Попросите новую ссылку у администратора">
-        <a
-          href="https://t.me/vasiliy_shef"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex h-14 w-full items-center justify-center rounded-full bg-[#6b4a36] text-lg font-medium text-white transition-colors hover:bg-[#573b2b] focus:outline-none focus:ring-2 focus:ring-[#6b4a36] focus:ring-offset-2"
-        >
-          Написать в Telegram
-        </a>
-        <button
-          type="button"
-          onClick={() => router.push('/')}
-          className="mt-4 h-12 w-full rounded-full text-lg font-medium text-[#6b4a36] hover:bg-[#f1ece6] focus:outline-none focus:ring-2 focus:ring-[#6b4a36]"
-        >
-          На главную
-        </button>
+        <p className="text-center text-lg">
+          <a
+            href="https://t.me/vasiliy_shef"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-[#6b4a36] hover:underline"
+          >
+            Написать в Telegram
+          </a>
+        </p>
       </AuthShell>
     );
   }
