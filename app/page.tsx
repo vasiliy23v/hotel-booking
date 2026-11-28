@@ -177,10 +177,9 @@ export default function Home() {
                   href="https://t.me/vasiliy_shef"
                   target="_blank"
                   rel="noopener noreferrer"
-                  title="Написать в Telegram"
                   className="text-base font-medium text-[#6b4a36] hover:underline"
                 >
-                  Забыли пароль?
+                  Забыли пароль? Напишите мне в Telegram
                 </a>
               </div>
 
