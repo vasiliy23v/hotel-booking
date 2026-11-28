@@ -86,11 +86,14 @@ export default function RegistrationPage() {
         if (data.valid) {
           setTokenValid(true);
           try {
-            sessionStorage.setItem('registrationToken', actualToken);
+            localStorage.setItem('registrationToken', actualToken);
           } catch {}
         } else {
           setError('Токен регистрации недействителен');
           setTokenValid(false);
+          try {
+            localStorage.removeItem('registrationToken');
+          } catch {}
         }
       } catch (error) {
         console.error('Ошибка при проверке токена:', error);

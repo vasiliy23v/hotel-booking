@@ -19,7 +19,7 @@ export default function Home() {
   const [registrationToken, setRegistrationToken] = useState<string | null>(null);
   useEffect(() => {
     try {
-      setRegistrationToken(sessionStorage.getItem('registrationToken'));
+      setRegistrationToken(localStorage.getItem('registrationToken'));
     } catch {}
   }, []);
 
