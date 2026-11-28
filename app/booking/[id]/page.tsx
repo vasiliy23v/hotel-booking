@@ -435,6 +435,7 @@ export default function BookingPage() {
         />
       ),
       validate: validateDates,
+      errorMessage: 'Выберите даты заезда и выезда (комната должна быть свободна)',
     },
     {
       title: 'Контакты',
@@ -453,6 +454,7 @@ export default function BookingPage() {
         />
       ),
       validate: validateContact,
+      errorMessage: currentUser?.role === 'guest' ? 'Укажите телефон' : 'Введите имя пользователя латинскими буквами',
     },
     {
       title: 'Гости',

@@ -9,6 +9,7 @@ interface Step {
   description?: string;
   content: ReactNode;
   validate?: () => boolean;
+  errorMessage?: string;
 }
 
 interface MultiStepFormProps {
@@ -35,13 +36,16 @@ export function MultiStepForm({
   onStepChange,
 }: MultiStepFormProps) {
   const [currentStep, setCurrentStep] = useState(initialStep);
+  const [stepError, setStepError] = useState<string | null>(null);
 
   const handleNext = () => {
     if (currentStep < steps.length - 1) {
       const step = steps[currentStep];
       if (step.validate && !step.validate()) {
+        setStepError(step.errorMessage || 'Проверьте заполнение полей');
         return;
       }
+      setStepError(null);
       const nextStep = currentStep + 1;
       setCurrentStep(nextStep);
       onStepChange?.(nextStep);
@@ -51,6 +55,7 @@ export function MultiStepForm({
   const handlePrevious = () => {
     if (currentStep > 0) {
       const prevStep = currentStep - 1;
+      setStepError(null);
       setCurrentStep(prevStep);
       onStepChange?.(prevStep);
     }
@@ -59,8 +64,10 @@ export function MultiStepForm({
   const handleSubmit = async () => {
     const step = steps[currentStep];
     if (step.validate && !step.validate()) {
+      setStepError(step.errorMessage || 'Проверьте заполнение полей');
       return;
     }
+    setStepError(null);
     await onSubmit();
   };
 
@@ -82,6 +89,12 @@ export function MultiStepForm({
       <div className="min-h-[300px] sm:min-h-[400px]">
         {steps[currentStep].content}
       </div>
+
+      {stepError && (
+        <p role="alert" className="mt-4 text-sm text-red-600 dark:text-red-400 text-center">
+          {stepError}
+        </p>
+      )}
 
       {/* Navigation Buttons */}
       <div className="flex justify-between items-center mt-4 sm:mt-8 pt-4 sm:pt-6 border-t border-gray-200 dark:border-border">

@@ -242,6 +242,7 @@ export function BookingFormModal({
         />
       ),
       validate: validateContact,
+      errorMessage: currentUser?.role === 'guest' ? 'Укажите телефон' : 'Введите имя пользователя латинскими буквами',
     },
     {
       title: 'Гости',
