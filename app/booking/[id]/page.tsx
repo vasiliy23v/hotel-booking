@@ -57,6 +57,7 @@ export default function BookingPage() {
   const [manualUserName, setManualUserName] = useState('');
   const [manualUserPhone, setManualUserPhone] = useState('');
   const [includeManager, setIncludeManager] = useState(false);
+  const [withContacts, setWithContacts] = useState(false);
   const [checkingAvailability, setCheckingAvailability] = useState(false);
   const [availabilityError, setAvailabilityError] = useState<string | null>(null);
   const [isAvailable, setIsAvailable] = useState<boolean | null>(null);
@@ -301,9 +302,9 @@ export default function BookingPage() {
       
       if (isStaff) {
         // Имя и телефон необязательны; без имени бронь записывается на менеджера
-        bookedByName = manualUserName.trim() || currentUser!.name;
+        bookedByName = (withContacts && manualUserName.trim()) || currentUser!.name;
         bookingEmail = email;
-        bookingPhone = manualUserPhone.trim();
+        bookingPhone = withContacts ? manualUserPhone.trim() : '';
       } else {
         // Обычный пользователь
         bookedByName = currentUser!.name;
@@ -406,22 +407,37 @@ export default function BookingPage() {
     return !!phone;
   };
 
+  const isStaffUser = currentUser?.role === 'manager' || currentUser?.role === 'developer';
+
   const allSteps = [
     {
       title: 'Даты',
       description: 'Выберите даты',
       content: (
-        <DatesStep
-          checkIn={checkIn}
-          checkOut={checkOut}
-          onCheckInChange={handleCheckInChange}
-          onCheckOutChange={handleCheckOutChange}
-          availabilityError={availabilityError}
-          isAvailable={isAvailable}
-          checkingAvailability={checkingAvailability}
-          minDate={new Date()}
-          currentUser={currentUser}
-        />
+        <>
+          <DatesStep
+            checkIn={checkIn}
+            checkOut={checkOut}
+            onCheckInChange={handleCheckInChange}
+            onCheckOutChange={handleCheckOutChange}
+            availabilityError={availabilityError}
+            isAvailable={isAvailable}
+            checkingAvailability={checkingAvailability}
+            minDate={new Date()}
+            currentUser={currentUser}
+          />
+          {isStaffUser && (
+            <label className="mt-6 flex items-center gap-3 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={withContacts}
+                onChange={(e) => setWithContacts(e.target.checked)}
+                className="w-5 h-5 rounded border-gray-300 accent-[#6b4a36]"
+              />
+              <span className="text-sm text-gray-700 dark:text-foreground">Указать имя и контакты гостя</span>
+            </label>
+          )}
+        </>
       ),
       validate: validateDates,
       errorMessage: 'Выберите даты заезда и выезда (комната должна быть свободна)',
@@ -483,9 +499,8 @@ export default function BookingPage() {
     },
   ];
 
-  // Менеджеру шаг «Контакты» не нужен: бронь записывается на него без телефона
-  const isStaffUser = currentUser?.role === 'manager' || currentUser?.role === 'developer';
-  const steps = isStaffUser ? allSteps.filter((step) => step.title !== 'Контакты') : allSteps;
+  // Менеджеру шаг «Контакты» показываем только если отмечена галочка на шаге «Даты»
+  const steps = isStaffUser && !withContacts ? allSteps.filter((step) => step.title !== 'Контакты') : allSteps;
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-background">
