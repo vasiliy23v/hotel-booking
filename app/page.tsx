@@ -156,7 +156,17 @@ export default function Home() {
                 </button>
               </div>
 
-              {/* "Забыли пароль?" временно скрыто: <Link href="/forgot-password"> */}
+              <div className="text-center">
+                <a
+                  href="https://t.me/vasiliy_shef"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Написать в Telegram"
+                  className="text-base font-medium text-[#6b4a36] hover:underline"
+                >
+                  Забыли пароль?
+                </a>
+              </div>
 
               {authError && (
                 <div role="alert" className="rounded-2xl bg-[#fde8e4] px-5 py-3 text-base text-[#9b2c1f]">
