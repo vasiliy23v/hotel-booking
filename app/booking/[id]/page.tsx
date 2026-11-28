@@ -259,12 +259,21 @@ export default function BookingPage() {
     }
   };
 
+  const STAFF_GUEST_ERROR = 'Добавьте хотя бы одного гостя или отметьте галочку на шаге «Даты» и введите имя на шаге «Контакты»';
+  const hasGuestOrContact = () =>
+    guests.some((g) => g.name.trim()) || (withContacts && !!manualUserName.trim());
+
   const handleSubmit = async () => {
     const isStaff = currentUser?.role === 'manager' || currentUser?.role === 'developer';
 
-    // Для менеджера имя и телефон необязательны
     if ((!isStaff && !phone) || !checkIn || !checkOut) {
       alert('Пожалуйста, заполните все обязательные поля');
+      return;
+    }
+
+    // Менеджер: нужен хотя бы один гость, либо галочка и имя на шаге «Контакты»
+    if (isStaff && !hasGuestOrContact()) {
+      alert(STAFF_GUEST_ERROR);
       return;
     }
 
@@ -401,8 +410,8 @@ export default function BookingPage() {
 
   const validateContact = () => {
     if (currentUser?.role === 'manager' || currentUser?.role === 'developer') {
-      // Имя и телефон необязательны; если имя введено — только латиница
-      return !manualUserName.trim() || /^[A-Za-z\s-]+$/.test(manualUserName.trim());
+      // Шаг показан по галочке: имя обязательно (латиницей), телефон и Email — нет
+      return !!manualUserName.trim() && /^[A-Za-z\s-]+$/.test(manualUserName.trim());
     }
     return !!phone;
   };
@@ -459,7 +468,7 @@ export default function BookingPage() {
         />
       ),
       validate: validateContact,
-      errorMessage: currentUser?.role === 'guest' ? 'Укажите телефон' : 'Имя — только латинскими буквами, пробелами и дефисами',
+      errorMessage: currentUser?.role === 'guest' ? 'Укажите телефон' : 'Введите имя гостя латинскими буквами',
     },
     {
       title: 'Гости',
@@ -477,8 +486,13 @@ export default function BookingPage() {
       ),
       validate: () => {
         // Проверяем, что все гости с именем имеют валидное имя (только латинские буквы)
-        return guests.every(g => !g.name || /^[A-Za-z\s-]+$/.test(g.name.trim()));
+        const namesOk = guests.every(g => !g.name || /^[A-Za-z\s-]+$/.test(g.name.trim()));
+        if (!namesOk) return false;
+        return !isStaffUser || hasGuestOrContact();
       },
+      errorMessage: isStaffUser
+        ? STAFF_GUEST_ERROR
+        : 'Имена гостей — только латинскими буквами, пробелами и дефисами',
     },
     {
       title: 'Примечания',
