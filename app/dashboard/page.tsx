@@ -1128,8 +1128,8 @@ export default function Dashboard() {
               className="flex min-w-0 items-center gap-3 transition-opacity hover:opacity-80"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/brand-hotel-v2.png" alt="" className="h-11 w-auto shrink-0" />
-              <span className="truncate text-xl font-semibold tracking-tight text-[#2a1d15] sm:text-2xl">
+              <img src="/brand-hotel-v2.png" alt="" className="h-12 w-auto shrink-0 sm:h-11" />
+              <span className="sr-only truncate text-xl font-semibold tracking-tight text-[#2a1d15] sm:not-sr-only sm:text-2xl">
                 Hotel Drei Bären
               </span>
             </Link>
