@@ -261,12 +261,7 @@ export default function BookingPage() {
   const handleSubmit = async () => {
     const isStaff = currentUser?.role === 'manager' || currentUser?.role === 'developer';
 
-    // Для менеджера обязательно только имя, телефон необязателен
-    if (isStaff && !manualUserName.trim()) {
-      alert('Пожалуйста, введите имя пользователя');
-      return;
-    }
-    
+    // Для менеджера имя и телефон необязательны
     if ((!isStaff && !phone) || !checkIn || !checkOut) {
       alert('Пожалуйста, заполните все обязательные поля');
       return;
@@ -305,13 +300,8 @@ export default function BookingPage() {
       let bookingPhone: string;
       
       if (isStaff) {
-        // Менеджер вводит имя вручную, телефон необязателен
-        if (!manualUserName.trim()) {
-          alert('Пожалуйста, введите имя пользователя');
-          setSubmitting(false);
-          return;
-        }
-        bookedByName = manualUserName.trim();
+        // Имя и телефон необязательны; без имени бронь записывается на менеджера
+        bookedByName = manualUserName.trim() || currentUser!.name;
         bookingEmail = email;
         bookingPhone = manualUserPhone.trim();
       } else {
@@ -410,9 +400,8 @@ export default function BookingPage() {
 
   const validateContact = () => {
     if (currentUser?.role === 'manager' || currentUser?.role === 'developer') {
-      // Для менеджера достаточно имени (латиницей), телефон необязателен
-      const isNameValid = manualUserName && /^[A-Za-z\s-]+$/.test(manualUserName.trim());
-      return !!isNameValid;
+      // Имя и телефон необязательны; если имя введено — только латиница
+      return !manualUserName.trim() || /^[A-Za-z\s-]+$/.test(manualUserName.trim());
     }
     return !!phone;
   };
@@ -454,7 +443,7 @@ export default function BookingPage() {
         />
       ),
       validate: validateContact,
-      errorMessage: currentUser?.role === 'guest' ? 'Укажите телефон' : 'Введите имя пользователя латинскими буквами',
+      errorMessage: currentUser?.role === 'guest' ? 'Укажите телефон' : 'Имя — только латинскими буквами, пробелами и дефисами',
     },
     {
       title: 'Гости',

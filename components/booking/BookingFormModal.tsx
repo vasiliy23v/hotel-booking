@@ -198,8 +198,7 @@ export function BookingFormModal({
 
   const validateContact = () => {
     if (currentUser?.role === 'manager' || currentUser?.role === 'developer') {
-      const isNameValid = manualUserName && /^[A-Za-z\s-]+$/.test(manualUserName.trim());
-      return !!isNameValid;
+      return !manualUserName.trim() || /^[A-Za-z\s-]+$/.test(manualUserName.trim());
     }
     return !!phone;
   };
@@ -242,7 +241,7 @@ export function BookingFormModal({
         />
       ),
       validate: validateContact,
-      errorMessage: currentUser?.role === 'guest' ? 'Укажите телефон' : 'Введите имя пользователя латинскими буквами',
+      errorMessage: currentUser?.role === 'guest' ? 'Укажите телефон' : 'Имя — только латинскими буквами, пробелами и дефисами',
     },
     {
       title: 'Гости',
