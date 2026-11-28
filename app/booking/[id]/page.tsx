@@ -406,7 +406,7 @@ export default function BookingPage() {
     return !!phone;
   };
 
-  const steps = [
+  const allSteps = [
     {
       title: 'Даты',
       description: 'Выберите даты',
@@ -482,6 +482,10 @@ export default function BookingPage() {
       ),
     },
   ];
+
+  // Менеджеру шаг «Контакты» не нужен: бронь записывается на него без телефона
+  const isStaffUser = currentUser?.role === 'manager' || currentUser?.role === 'developer';
+  const steps = isStaffUser ? allSteps.filter((step) => step.title !== 'Контакты') : allSteps;
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-background">
