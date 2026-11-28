@@ -1,89 +1,111 @@
-'use client';
-/* eslint-disable @next/next/no-img-element */
-
 import Link from 'next/link';
-import { Home, Search } from 'lucide-react';
-import { useTheme } from 'next-themes';
-import { useEffect, useState } from 'react';
+import { serif } from '@/lib/fonts';
+
+/** Оригинальная иллюстрация: приоткрытая дверь номера с табличкой 404 и ключом на крючке. */
+function DoorIllustration() {
+  return (
+    <svg
+      viewBox="0 0 320 300"
+      role="img"
+      aria-label="Приоткрытая дверь номера с табличкой 404"
+      className="mx-auto h-auto w-full max-w-[280px]"
+    >
+      {/* мягкое пятно света на полу */}
+      <ellipse cx="160" cy="276" rx="118" ry="14" fill="#efe4d8" />
+      <path d="M118 276 L196 276 L238 262 L96 262 Z" fill="#ffd9c2" opacity="0.7" />
+
+      {/* дверная коробка */}
+      <rect x="82" y="26" width="156" height="250" rx="10" fill="#e3d5c6" />
+      {/* проём с тёплым светом */}
+      <rect x="94" y="38" width="132" height="238" rx="4" fill="#ffe9d6" />
+
+      {/* полотно двери, открытое под углом */}
+      <path d="M94 38 L196 52 L196 262 L94 276 Z" fill="#8a6045" />
+      <path d="M94 38 L196 52 L196 262 L94 276 Z" fill="none" stroke="#6b4a36" strokeWidth="3" strokeLinejoin="round" />
+      {/* панели двери */}
+      <path d="M110 66 L180 74 L180 138 L110 144 Z" fill="none" stroke="#6b4a36" strokeWidth="2.5" strokeLinejoin="round" />
+      <path d="M110 164 L180 170 L180 242 L110 250 Z" fill="none" stroke="#6b4a36" strokeWidth="2.5" strokeLinejoin="round" />
+      {/* ручка */}
+      <circle cx="184" cy="160" r="6" fill="#f2c9a0" stroke="#6b4a36" strokeWidth="2" />
+
+      {/* табличка с номером */}
+      <rect x="116" y="88" width="56" height="30" rx="6" fill="#faf8f5" stroke="#6b4a36" strokeWidth="2" transform="skewY(4)" />
+      <text
+        x="144"
+        y="115"
+        textAnchor="middle"
+        fontSize="19"
+        fontWeight="700"
+        fill="#6b4a36"
+        transform="skewY(4)"
+        style={{ fontFamily: 'Georgia, serif' }}
+      >
+        404
+      </text>
+
+      {/* крючок и ключ справа от двери */}
+      <circle cx="262" cy="86" r="4" fill="#6b4a36" />
+      <path d="M262 90 L262 118" stroke="#6b4a36" strokeWidth="2.5" strokeLinecap="round" />
+      <circle cx="262" cy="128" r="10" fill="none" stroke="#c4622d" strokeWidth="4" />
+      <path d="M262 138 L262 176 M262 160 L272 160 M262 170 L270 170" stroke="#c4622d" strokeWidth="4" strokeLinecap="round" />
+
+      {/* пар от чашки на ковре */}
+      <path d="M52 232 C46 222 58 218 52 208" fill="none" stroke="#d9a88a" strokeWidth="3" strokeLinecap="round" />
+      <path d="M64 234 C58 224 70 220 64 210" fill="none" stroke="#d9a88a" strokeWidth="3" strokeLinecap="round" />
+      <path d="M42 238 H76 V252 C76 262 68 268 59 268 C50 268 42 262 42 252 Z" fill="#faf8f5" stroke="#6b4a36" strokeWidth="2.5" strokeLinejoin="round" />
+      <path d="M76 244 C86 244 86 258 76 258" fill="none" stroke="#6b4a36" strokeWidth="2.5" />
+    </svg>
+  );
+}
 
 export default function NotFound() {
-  const { theme, systemTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setMounted(true);
-    }, 0);
-    return () => clearTimeout(timer);
-  }, []);
-
-  const currentTheme = theme === 'system' ? systemTheme : theme;
-  const isDark = mounted && currentTheme === 'dark';
-
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-background flex items-center justify-center p-4">
-      <div className="max-w-2xl w-full text-center">
-        {/* SVG изображение с адаптивными цветами - ограниченный размер */}
-        <div className="mb-6 flex justify-center">
-          <div className="w-full max-w-md sm:max-w-lg">
-            {mounted && (
-              <div
-                className="w-full h-auto"
-                style={{
-                  filter: isDark
-                    ? 'invert(1) brightness(0.9) contrast(1.1)'
-                    : 'invert(0) brightness(1) contrast(1)',
-                  transition: 'filter 0.3s ease-in-out'
-                }}
-              >
-                <img
-                  src="/feedback/not-found.svg"
-                  alt="404 Страница не найдена"
-                  className="w-full h-auto max-h-[300px] sm:max-h-[350px] object-contain"
-                />
-              </div>
-            )}
-          </div>
-        </div>
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#faf8f5] px-6 py-12">
+      <div
+        className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-[#ffd9c2]/50 blur-3xl"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute -bottom-32 -right-24 h-80 w-80 rounded-full bg-[#e8dfd6]/70 blur-3xl"
+        aria-hidden="true"
+      />
 
-        {/* Заголовок */}
-        <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-foreground mb-3">
-          Страница не найдена
+      <div className="relative w-full max-w-md text-center">
+        <DoorIllustration />
+
+        <h1 className={`${serif.className} mt-8 text-4xl font-semibold tracking-tight text-[#2a1d15]`}>
+          Этой комнаты нет
         </h1>
-
-        {/* Описание */}
-        <p className="text-base sm:text-lg text-gray-600 dark:text-muted-foreground mb-1">
-          К сожалению, запрашиваемая страница не существует
-        </p>
-        <p className="text-sm text-gray-500 dark:text-muted-foreground mb-8">
-          Возможно, она была перемещена или удалена
+        <p className="mt-3 text-lg text-[#6f625a]">
+          Страница не найдена. Возможно, ссылка устарела или в адресе опечатка.
         </p>
 
-        {/* Кнопки действий */}
-        <div className="flex flex-col sm:flex-row gap-3 justify-center items-center mb-8">
+        <div className="mt-9 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
           <Link
             href="/"
-            className="flex items-center gap-2 bg-gray-900 dark:bg-gray-800 hover:bg-gray-800 dark:hover:bg-gray-700 text-white px-6 py-2.5 rounded-lg font-semibold transition-colors text-sm sm:text-base"
+            className="flex h-14 w-full items-center justify-center rounded-full bg-[#6b4a36] px-8 text-lg font-medium text-white transition-colors hover:bg-[#573b2b] focus:outline-none focus:ring-2 focus:ring-[#6b4a36] focus:ring-offset-2 sm:w-auto"
           >
-            <Home className="w-4 h-4 sm:w-5 sm:h-5" />
             На главную
           </Link>
-          
           <Link
             href="/dashboard"
-            className="flex items-center gap-2 bg-white dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-foreground border-2 border-gray-300 dark:border-gray-600 px-6 py-2.5 rounded-lg font-semibold transition-colors text-sm sm:text-base"
+            className="flex h-14 w-full items-center justify-center rounded-full bg-[#f1ece6] px-8 text-lg font-medium text-[#6b4a36] transition-colors hover:bg-[#e8dfd6] focus:outline-none focus:ring-2 focus:ring-[#6b4a36] sm:w-auto"
           >
-            <Search className="w-4 h-4 sm:w-5 sm:h-5" />
             В кабинет
           </Link>
         </div>
 
-        {/* Дополнительная информация */}
-        <div className="pt-6 border-t border-gray-200 dark:border-gray-700">
-          <p className="text-xs sm:text-sm text-gray-500 dark:text-muted-foreground">
-            Если вы считаете, что это ошибка, пожалуйста, свяжитесь с поддержкой
-          </p>
-        </div>
+        <p className="mt-10 text-base text-[#6f625a]">
+          Что-то не так?{' '}
+          <a
+            href="https://t.me/vasiliy_shef"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-[#6b4a36] hover:underline"
+          >
+            Напишите нам в Telegram
+          </a>
+        </p>
       </div>
     </div>
   );
