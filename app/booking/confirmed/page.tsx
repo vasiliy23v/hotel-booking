@@ -73,6 +73,11 @@ function ConfirmedContent() {
         <div className="mt-9 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
           <Link
             href="/dashboard?tab=bookings"
+            onClick={() => {
+              try {
+                sessionStorage.setItem('dashboard_openTab', 'bookings');
+              } catch {}
+            }}
             className="flex h-14 w-full items-center justify-center rounded-full bg-[#7a5136] px-9 text-lg font-medium text-white transition-colors hover:bg-[#633f2a] focus:outline-none focus:ring-2 focus:ring-[#6b4a36] focus:ring-offset-2 sm:w-auto"
           >
             Мои бронирования

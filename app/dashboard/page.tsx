@@ -154,12 +154,25 @@ export default function Dashboard() {
   });
 
   // Состояние для активной вкладки в мобильном меню (только для обычных пользователей)
-  const [activeTab, setActiveTab] = useState<"hotels" | "bookings">(() =>
-    typeof window !== "undefined" &&
-    new URLSearchParams(window.location.search).get("tab") === "bookings"
-      ? "bookings"
-      : "hotels"
-  );
+  // При переходе внутри сайта window.location ещё может указывать на прошлую страницу,
+  // поэтому вкладку «Бронирования» можно запросить и через sessionStorage.
+  const [activeTab, setActiveTab] = useState<"hotels" | "bookings">(() => {
+    if (typeof window === "undefined") return "hotels";
+    let wantsBookings =
+      new URLSearchParams(window.location.search).get("tab") === "bookings";
+    try {
+      if (sessionStorage.getItem("dashboard_openTab") === "bookings") {
+        wantsBookings = true;
+      }
+    } catch {}
+    return wantsBookings ? "bookings" : "hotels";
+  });
+
+  useEffect(() => {
+    try {
+      sessionStorage.removeItem("dashboard_openTab");
+    } catch {}
+  }, []);
 
   // Ref для отслеживания предыдущего значения выбранного отеля
   const prevSelectedHotelRef = useRef<string | null>(null);

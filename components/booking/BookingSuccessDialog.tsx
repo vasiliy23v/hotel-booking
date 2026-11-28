@@ -37,6 +37,9 @@ export function BookingSuccessDialog({
     // Устанавливаем флаг синхронно, чтобы предотвратить вызов onClose при закрытии диалога
     isNavigatingRef.current = true;
     // Используем router.push для навигации без полной перезагрузки страницы
+    try {
+      sessionStorage.setItem('dashboard_openTab', 'bookings');
+    } catch {}
     router.push('/dashboard?tab=bookings');
   };
 
