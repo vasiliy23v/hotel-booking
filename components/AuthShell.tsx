@@ -24,7 +24,7 @@ export function AuthShell({ title, subtitle, children, footer, tabs }: AuthShell
 
         <div className="relative flex w-full flex-1 items-center justify-center px-6 pb-12 pt-6 lg:px-14 lg:py-12">
           <div className="w-full max-w-sm">
-            <img src="/brand-hotel-v2.png" alt="Hotel Drei Bären" className="mx-auto mb-4 w-40" />
+            <img src="/brand-hotel-v2.png" alt="Hotel Drei Bären" className="mx-auto mb-4 hidden w-40 lg:block" />
             {tabs}
             <h1 className={`${serif.className} text-center text-4xl font-semibold tracking-tight text-[#2a1d15]`}>
               {title}
