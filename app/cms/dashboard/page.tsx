@@ -12,7 +12,6 @@ import UsersManagementView from '../components/UsersManagementView';
 import BookingsView from '../components/BookingsView';
 import FeedbackView from '../components/FeedbackView';
 import BookingDateRangesView from '../components/BookingDateRangesView';
-import FeedbackForm from '@/components/FeedbackForm';
 import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
 import { AppSidebar } from '@/components/navigation/AppSidebar';
 import { MobileNav } from '@/components/navigation/MobileNav';
@@ -26,7 +25,6 @@ export default function CMSDashboard() {
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [hotels, setHotels] = useState<Hotel[]>([]);
   const [bookingStats, setBookingStats] = useState({ unconfirmed: 0, unpaid: 0 });
-  const [showFeedbackForm, setShowFeedbackForm] = useState(false);
   const [showLogoutDialog, setShowLogoutDialog] = useState(false);
   const isModalOpenRef = useRef(false);
 
@@ -107,7 +105,6 @@ export default function CMSDashboard() {
         onViewModeChange={(mode) => setViewMode(mode as 'hotels' | 'users' | 'bookings' | 'feedback' | 'dateRanges')}
         onHotelSelect={setSelectedHotel}
         onLogout={handleLogout}
-        onShowFeedbackForm={() => setShowFeedbackForm(true)}
       />
 
       {/* Main Content */}
@@ -211,15 +208,6 @@ export default function CMSDashboard() {
         ]}
         activeId={viewMode}
       />
-
-      {/* Форма обратной связи */}
-      {showFeedbackForm && currentUser && (
-        <FeedbackForm
-          currentUser={currentUser}
-          onClose={() => setShowFeedbackForm(false)}
-          telegramUsername="vasiliy_shef"
-        />
-      )}
 
       {/* Диалог подтверждения выхода */}
       <LogoutDialog open={showLogoutDialog} onOpenChange={setShowLogoutDialog} onConfirm={() => { setShowLogoutDialog(false); confirmLogout(); }} />

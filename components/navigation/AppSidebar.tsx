@@ -66,7 +66,6 @@ interface AppSidebarProps {
   onViewModeChange?: (mode: string) => void;
   onLogout: () => void;
   onLoadBookings?: () => void;
-  onShowFeedbackForm?: () => void;
 }
 
 export function AppSidebar({
@@ -80,7 +79,6 @@ export function AppSidebar({
   onViewModeChange,
   onLogout,
   onLoadBookings,
-  onShowFeedbackForm,
 }: AppSidebarProps) {
   const router = useRouter();
   const isManager =
@@ -198,14 +196,12 @@ export function AppSidebar({
             onClick={() => router.push("/cms/logs")}
             small
           />
-          {onShowFeedbackForm && (
-            <NavItem
-              icon={MessageSquare}
-              label="Обратная связь"
-              onClick={onShowFeedbackForm}
-              small
-            />
-          )}
+          <NavItem
+            icon={MessageSquare}
+            label="Поддержка в Telegram"
+            onClick={() => window.open("https://t.me/vasiliy_shef", "_blank", "noopener,noreferrer")}
+            small
+          />
           <NavItem
             icon={LogOut}
             label="Выйти"

@@ -38,7 +38,6 @@ import {
   EyeOff,
   CreditCard,
   MoreVertical,
-  MessageSquare,
   Send,
 } from "lucide-react";
 import { api } from "@/lib/api";
@@ -56,7 +55,7 @@ import type {
 } from "@/types";
 import FloorPlan from "@/components/FloorPlan";
 import Link from "next/link";
-import FeedbackForm from "@/components/FeedbackForm";
+import { SupportLink } from "@/components/SupportLink";
 import { BookingFormModal, type BookingFormData, getBookedByAndPhoneFromFormData } from "@/components/booking/BookingFormModal";
 import { ConfirmCancelBookingDialog } from "@/components/booking/ConfirmCancelBookingDialog";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
@@ -87,7 +86,6 @@ export default function Dashboard() {
   const [stairs, setStairs] = useState<Stairs[]>([]);
   const [showRoomModal, setShowRoomModal] = useState(false);
   const [editingRoom, setEditingRoom] = useState<Room | null>(null);
-  const [showFeedbackForm, setShowFeedbackForm] = useState(false);
   const [showLogoutDialog, setShowLogoutDialog] = useState(false);
 
   // Фильтры и сортировка
@@ -1113,7 +1111,6 @@ export default function Dashboard() {
           onTabChange={(tab) => setActiveTab(tab as "hotels" | "bookings")}
           onLogout={handleLogout}
           onLoadBookings={loadBookings}
-          onShowFeedbackForm={() => setShowFeedbackForm(true)}
         />
       )}
 
@@ -1150,14 +1147,7 @@ export default function Dashboard() {
               </div>
 
               {currentUser.role === "guest" && (
-                <button
-                  onClick={() => setShowFeedbackForm(true)}
-                  title="Обратная связь"
-                  className="flex h-12 items-center gap-2 rounded-full border border-[#e3d5c6] bg-white px-4 text-base font-medium text-[#5a3b28] transition-colors hover:bg-[#f6ede2]"
-                >
-                  <MessageSquare className="h-5 w-5" />
-                  <span className="hidden md:inline">Отзыв</span>
-                </button>
+                <SupportLink className="flex h-12 items-center gap-2 rounded-full border border-[#e3d5c6] bg-white px-3 text-base font-medium text-[#5a3b28] transition-colors hover:bg-[#f6ede2] md:px-4" />
               )}
 
               {isManagerOrDeveloper(currentUser) && (
@@ -2665,15 +2655,6 @@ export default function Dashboard() {
                 // },
               ]}
               activeId={!selectedHotel && activeTab ? activeTab : "hotels"}
-            />
-          )}
-
-          {/* Форма обратной связи */}
-          {showFeedbackForm && currentUser && (
-            <FeedbackForm
-              currentUser={currentUser}
-              onClose={() => setShowFeedbackForm(false)}
-              telegramUsername="vasiliy_shef"
             />
           )}
 
