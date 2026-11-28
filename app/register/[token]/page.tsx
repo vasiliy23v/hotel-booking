@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { AuthShell } from '@/components/AuthShell';
+import { AuthTabs } from '@/components/AuthTabs';
 import { api } from '@/lib/api';
 import { normalizePhone, isValidPhone } from '@/lib/phone';
 
@@ -84,6 +85,9 @@ export default function RegistrationPage() {
 
         if (data.valid) {
           setTokenValid(true);
+          try {
+            sessionStorage.setItem('registrationToken', actualToken);
+          } catch {}
         } else {
           setError('Токен регистрации недействителен');
           setTokenValid(false);
@@ -226,13 +230,9 @@ export default function RegistrationPage() {
 
   return (
     <AuthShell
-      title="Регистрация"
-      subtitle="Создайте аккаунт, чтобы выбрать комнату"
-      footer={
-        <button type="button" onClick={() => router.push('/')} className="font-medium text-[#6b4a36] hover:underline">
-          Уже есть аккаунт? Войти
-        </button>
-      }
+      title="Добро пожаловать"
+      subtitle="Создайте аккаунт за минуту, чтобы выбрать комнату"
+      tabs={<AuthTabs active="register" onLogin={() => router.push('/')} onRegister={() => {}} />}
     >
       <form
         className="space-y-4"

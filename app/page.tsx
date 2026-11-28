@@ -5,6 +5,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { serif } from '@/lib/fonts';
 import { api } from '@/lib/api';
+import { AuthTabs } from '@/components/AuthTabs';
 
 
 export default function Home() {
@@ -14,6 +15,13 @@ export default function Home() {
   const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState('');
   const [loading, setLoading] = useState(false);
+  // Токен регистрации запоминаем, когда человек открыл ссылку-приглашение
+  const [registrationToken, setRegistrationToken] = useState<string | null>(null);
+  useEffect(() => {
+    try {
+      setRegistrationToken(sessionStorage.getItem('registrationToken'));
+    } catch {}
+  }, []);
 
   const handleLogin = async () => {
     setLoading(true);
@@ -96,6 +104,14 @@ export default function Home() {
               alt="Hotel Drei Bären"
               className="mx-auto mb-4 w-40"
             />
+
+            {registrationToken && (
+              <AuthTabs
+                active="login"
+                onLogin={() => {}}
+                onRegister={() => router.push(`/register/${registrationToken}`)}
+              />
+            )}
 
             <h1 className={`${serif.className} text-center text-4xl font-semibold tracking-tight text-[#2a1d15]`}>
               Рады вас видеть

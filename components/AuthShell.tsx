@@ -7,10 +7,11 @@ interface AuthShellProps {
   subtitle?: string;
   children: ReactNode;
   footer?: ReactNode;
+  tabs?: ReactNode;
 }
 
 /** Общий каркас страниц входа/регистрации: форма слева, фото справа. */
-export function AuthShell({ title, subtitle, children, footer }: AuthShellProps) {
+export function AuthShell({ title, subtitle, children, footer, tabs }: AuthShellProps) {
   return (
     <div className="min-h-screen bg-[#faf8f5] lg:flex">
       <div className="relative flex min-h-screen w-full flex-col overflow-hidden lg:w-[42%] lg:shrink-0">
@@ -24,6 +25,7 @@ export function AuthShell({ title, subtitle, children, footer }: AuthShellProps)
         <div className="relative flex w-full flex-1 items-center justify-center px-6 pb-12 pt-6 lg:px-14 lg:py-12">
           <div className="w-full max-w-sm">
             <img src="/brand-hotel-v2.png" alt="Hotel Drei Bären" className="mx-auto mb-4 w-40" />
+            {tabs}
             <h1 className={`${serif.className} text-center text-4xl font-semibold tracking-tight text-[#2a1d15]`}>
               {title}
             </h1>
