@@ -1560,7 +1560,7 @@ export default function BookingsView({ onModalStateChange }: { onModalStateChang
                                       <span className="text-sm text-gray-500 dark:text-muted-foreground">{g.name.charAt(0).toUpperCase()}</span>
                                     </div>
                                   )}
-                                  <span className="text-[#3d2f27] dark:text-foreground">
+                                  <span className="font-semibold text-[#2a1d15] dark:text-foreground">
                                     {searchQuery ? highlightText(g.name || '', searchQuery) : (g.name || '')}
                                   </span>
                                   {g.email && searchQuery && (
