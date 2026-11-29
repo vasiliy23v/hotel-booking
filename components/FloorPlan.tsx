@@ -40,13 +40,17 @@ function renderBookingFooter(room: Room, compact: boolean) {
     names = [booking.bookedBy];
   }
 
-  // Узкие карточки (телефон): имена в одну линию, без дат. Даты и полный список - в иконке «i».
+  // Узкие карточки: каждое имя на своей строке, длинные переносятся по словам. Без дат (они в иконке «i»).
   if (compact) {
     if (names.length === 0) return null;
     return (
       <div className="mt-auto w-full min-w-0 border-t border-gray-300 pt-1 dark:border-border">
-        <div className="min-w-0 truncate pr-5 text-[12px] font-bold leading-tight text-[#2a1d15] dark:text-foreground" title={names.join(', ')}>
-          {names.join(', ')}
+        <div className="min-w-0 space-y-px pr-5 leading-tight">
+          {names.map((name, i) => (
+            <div key={i} className="break-words text-[13px] font-bold text-[#2a1d15] dark:text-foreground" title={name}>
+              {name}
+            </div>
+          ))}
         </div>
       </div>
     );
