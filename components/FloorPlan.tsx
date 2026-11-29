@@ -15,7 +15,7 @@ const HIDDEN_BOOKERS = ['lena l.'];
 const isHiddenBooker = (name?: string) => HIDDEN_BOOKERS.includes((name || '').trim().toLowerCase());
 
 /** Блок внизу карточки комнаты: сначала гости, затем тот, кто бронировал, и даты (для менеджера). */
-function renderBookingFooter(room: Room, compact: boolean) {
+function renderBookingFooter(room: Room, compact: boolean, mobile = false) {
   const booking = room.booking;
   if (!booking) return null;
   const fmt = (d: string) => new Date(d).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
@@ -32,9 +32,9 @@ function renderBookingFooter(room: Room, compact: boolean) {
     if (names.length === 0) return null;
     return (
       <div className="mt-auto w-full min-w-0 shrink-0 border-t border-gray-300 pt-1 dark:border-border">
-        <div className="min-w-0 space-y-px leading-tight">
+        <div className={`min-w-0 space-y-px leading-tight ${mobile ? '' : 'pr-5'}`}>
           {names.map((name, i) => (
-            <div key={i} className="break-words text-[11px] font-bold leading-[1.15] text-[#2a1d15] dark:text-foreground" title={name}>
+            <div key={i} className={`break-words font-bold text-[#2a1d15] dark:text-foreground ${mobile ? 'text-[11px] leading-[1.15]' : 'text-[13px]'}`} title={name}>
               {name}
             </div>
           ))}
@@ -1984,19 +1984,19 @@ export default function FloorPlan({
                           <span>{room.capacity}</span>
                         </div>
                       )}
-                      {room.beds && room.beds.length > 0 && !(isManager && room.booking && showBookingInfo) && (
+                      {room.beds && room.beds.length > 0 && !(isMobile && isManager && room.booking && showBookingInfo) && (
                         <div className="flex items-center gap-1">
                           {/* <Bed className="w-4 h-4" /> */}
                           <span className="text-[10px]">{formatBeds(room.beds)}</span>
                         </div>
                       )}
                       <div className="flex gap-1 w-full">
-                      {room.hasShower && !(isManager && room.booking && showBookingInfo) && (
+                      {room.hasShower && !(isMobile && isManager && room.booking && showBookingInfo) && (
                         <div className="flex items-center gap-1" title="Душ">
                           <ShowerHead className="w-3 h-3 text-blue-600" />
                         </div>
                       )}
-                      {room.hasToilet && !(isManager && room.booking && showBookingInfo) && (
+                      {room.hasToilet && !(isMobile && isManager && room.booking && showBookingInfo) && (
                         <div className="flex items-center gap-1" title="Туалет">
                           <Toilet className="w-3 h-3 text-blue-600" />
                         </div>
@@ -2009,7 +2009,7 @@ export default function FloorPlan({
                       </div>
                     </div>
                     {/* Информация о бронировании для менеджера в компактном режиме */}
-                    {isManager && room.booking && showBookingInfo && renderBookingFooter(room, true)}
+                    {isManager && room.booking && showBookingInfo && renderBookingFooter(room, true, isMobile)}
                   </>
                 ) : (
                   // Полный режим для больших комнат
@@ -2069,14 +2069,14 @@ export default function FloorPlan({
                     )}
                     
                     {/* Информация о бронировании для менеджера */}
-                    {isManager && room.booking && showBookingInfo && renderBookingFooter(room, scaledWidth < 170)}
+                    {isManager && room.booking && showBookingInfo && renderBookingFooter(room, scaledWidth < 170, isMobile)}
                   </>
                 )}
               </div>
 
               {/* Иконка статуса - смещена ниже и правее */}
               {/* В узких карточках с именами гостей замок скрываем: бронь и так красная, а имени нужна вся ширина */}
-              {!(isManager && room.booking && showBookingInfo && !room.isCommon && scaledWidth < 170) && (
+              {!(isMobile && isManager && room.booking && showBookingInfo && !room.isCommon && scaledWidth < 170) && (
                 <div className="absolute bottom-1 right-1">
                   {getRoomIcon(room)}
                 </div>
