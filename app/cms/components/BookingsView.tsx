@@ -1544,32 +1544,32 @@ export default function BookingsView({ onModalStateChange }: { onModalStateChang
                       </TableCell>
                       
                       <TableCell className="py-3">
-                        <div className="text-[15px] text-[#3d2f27] dark:text-muted-foreground">
+                        <div className="text-[17px] font-medium text-[#3d2f27] dark:text-foreground">
                           {booking.guests && booking.guests.length > 0 ? (
-                            <div className="space-y-1">
+                            <div className="space-y-1.5">
                               {booking.guests.map((g, i) => (
-                                <div key={i} className="flex items-center gap-1.5">
+                                <div key={i} className="flex items-center gap-2.5">
                                   {g.image ? (
                                     <img
                                       src={g.image}
                                       alt={g.name}
-                                      className="w-5 h-5 rounded-full object-cover border border-gray-200 dark:border-border"
+                                      className="w-7 h-7 rounded-full object-cover border border-gray-200 dark:border-border"
                                     />
                                   ) : (
-                                    <div className="w-5 h-5 rounded-full bg-gray-100 dark:bg-muted flex items-center justify-center border border-gray-200 dark:border-border">
-                                      <span className="text-xs text-gray-500 dark:text-muted-foreground">{g.name.charAt(0).toUpperCase()}</span>
+                                    <div className="w-7 h-7 rounded-full bg-gray-100 dark:bg-muted flex items-center justify-center border border-gray-200 dark:border-border">
+                                      <span className="text-sm text-gray-500 dark:text-muted-foreground">{g.name.charAt(0).toUpperCase()}</span>
                                     </div>
                                   )}
-                                  <span className="text-gray-600 dark:text-muted-foreground">
+                                  <span className="text-[#3d2f27] dark:text-foreground">
                                     {searchQuery ? highlightText(g.name || '', searchQuery) : (g.name || '')}
                                   </span>
                                   {g.email && searchQuery && (
-                                    <span className="text-gray-400 dark:text-muted-foreground text-[10px]">
+                                    <span className="text-gray-400 dark:text-muted-foreground text-xs">
                                       ({highlightText(g.email, searchQuery)})
                                     </span>
                                   )}
                                   {g.email && !searchQuery && (
-                                    <span className="text-gray-400 dark:text-muted-foreground text-[10px]">
+                                    <span className="text-gray-400 dark:text-muted-foreground text-xs">
                                       ({g.email})
                                     </span>
                                   )}
