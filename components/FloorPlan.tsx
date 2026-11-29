@@ -29,6 +29,8 @@ function renderBookingFooter(room: Room, compact: boolean, mobile = false) {
   if (names.length === 0 && booking.bookedBy && !isHiddenBooker(booking.bookedBy)) {
     names = [booking.bookedBy];
   }
+  // На карточке только первый (бронировавший); полный список гостей - в иконке «i»
+  names = names.slice(0, 1);
 
   // Телефон, узкие карточки: имена на всю ширину, без дат (они в иконке «i»), замок скрыт.
   if (compact && mobile) {
