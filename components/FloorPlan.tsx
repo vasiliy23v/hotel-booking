@@ -45,9 +45,9 @@ function renderBookingFooter(room: Room, compact: boolean) {
     if (names.length === 0) return null;
     return (
       <div className="mt-auto w-full min-w-0 border-t border-gray-300 pt-1 dark:border-border">
-        <div className="min-w-0 space-y-px pr-5 leading-tight">
+        <div className="min-w-0 space-y-px leading-tight">
           {names.map((name, i) => (
-            <div key={i} className="break-words text-[13px] font-bold text-[#2a1d15] dark:text-foreground" title={name}>
+            <div key={i} className="break-words text-[12px] font-bold text-[#2a1d15] dark:text-foreground" title={name}>
               {name}
             </div>
           ))}
@@ -2089,9 +2089,12 @@ export default function FloorPlan({
               </div>
 
               {/* Иконка статуса - смещена ниже и правее */}
-              <div className="absolute bottom-1 right-1">
-                {getRoomIcon(room)}
-              </div>
+              {/* В узких карточках с именами гостей замок скрываем: бронь и так красная, а имени нужна вся ширина */}
+              {!(isManager && room.booking && showBookingInfo && !room.isCommon && scaledWidth < 170) && (
+                <div className="absolute bottom-1 right-1">
+                  {getRoomIcon(room)}
+                </div>
+              )}
 
               {/* Иконка информации о бронированиях для менеджера */}
               {isManager && !room.isCommon && room.bookings && room.bookings.length > 0 && (
