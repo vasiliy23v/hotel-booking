@@ -31,10 +31,10 @@ function renderBookingFooter(room: Room, compact: boolean) {
   if (compact) {
     if (names.length === 0) return null;
     return (
-      <div className="mt-auto w-full min-w-0 border-t border-gray-300 pt-1 dark:border-border">
+      <div className="mt-auto w-full min-w-0 shrink-0 border-t border-gray-300 pt-1 dark:border-border">
         <div className="min-w-0 space-y-px leading-tight">
           {names.map((name, i) => (
-            <div key={i} className="break-words text-[12px] font-bold text-[#2a1d15] dark:text-foreground" title={name}>
+            <div key={i} className="break-words text-[11px] font-bold leading-[1.15] text-[#2a1d15] dark:text-foreground" title={name}>
               {name}
             </div>
           ))}
@@ -1984,19 +1984,19 @@ export default function FloorPlan({
                           <span>{room.capacity}</span>
                         </div>
                       )}
-                      {room.beds && room.beds.length > 0 && (
+                      {room.beds && room.beds.length > 0 && !(isManager && room.booking && showBookingInfo) && (
                         <div className="flex items-center gap-1">
                           {/* <Bed className="w-4 h-4" /> */}
                           <span className="text-[10px]">{formatBeds(room.beds)}</span>
                         </div>
                       )}
                       <div className="flex gap-1 w-full">
-                      {room.hasShower && (
+                      {room.hasShower && !(isManager && room.booking && showBookingInfo) && (
                         <div className="flex items-center gap-1" title="Душ">
                           <ShowerHead className="w-3 h-3 text-blue-600" />
                         </div>
                       )}
-                      {room.hasToilet && (
+                      {room.hasToilet && !(isManager && room.booking && showBookingInfo) && (
                         <div className="flex items-center gap-1" title="Туалет">
                           <Toilet className="w-3 h-3 text-blue-600" />
                         </div>
