@@ -27,14 +27,14 @@ function renderBookingFooter(room: Room, compact: boolean, mobile = false) {
     names = [booking.bookedBy];
   }
 
-  // Узкие карточки: каждое имя на своей строке, длинные переносятся по словам. Без дат (они в иконке «i»).
-  if (compact) {
+  // Телефон, узкие карточки: имена на всю ширину, без дат (они в иконке «i»), замок скрыт.
+  if (compact && mobile) {
     if (names.length === 0) return null;
     return (
       <div className="mt-auto w-full min-w-0 shrink-0 border-t border-gray-300 pt-1 dark:border-border">
-        <div className={`min-w-0 space-y-px leading-tight ${mobile ? '' : 'pr-5'}`}>
+        <div className="min-w-0 space-y-px leading-tight">
           {names.map((name, i) => (
-            <div key={i} className={`break-words font-bold text-[#2a1d15] dark:text-foreground ${mobile ? 'text-[11px] leading-[1.15]' : 'text-[13px]'}`} title={name}>
+            <div key={i} className="break-words text-[11px] font-bold leading-[1.15] text-[#2a1d15] dark:text-foreground" title={name}>
               {name}
             </div>
           ))}
@@ -43,15 +43,16 @@ function renderBookingFooter(room: Room, compact: boolean, mobile = false) {
     );
   }
 
+  // Компьютер (и большие карточки): имена гостей, под ними даты; снизу отступ под замок.
   return (
-    <div className="mt-auto w-full border-t border-gray-300 pr-5 pt-2 dark:border-border">
-      <div className="space-y-0.5 leading-tight">
+    <div className="mt-auto w-full min-w-0 shrink-0 border-t border-gray-300 pb-4 pt-1 dark:border-border">
+      <div className="space-y-px leading-tight">
         {names.map((name, i) => (
-          <div key={i} className="break-words text-[13px] font-semibold text-[#2a1d15] dark:text-foreground" title={name}>
+          <div key={i} className="break-words text-[11px] font-semibold text-[#2a1d15] dark:text-foreground" title={name}>
             {name}
           </div>
         ))}
-        <div className="text-[12px] text-gray-600 dark:text-muted-foreground">
+        <div className="text-[10px] text-gray-600 dark:text-muted-foreground">
           {fmt(booking.checkIn)} - {fmt(booking.checkOut)}
         </div>
       </div>
