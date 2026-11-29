@@ -39,7 +39,7 @@ function renderBookingFooter(room: Room, compact: boolean, mobile = false) {
       <div className="mt-auto w-full min-w-0 shrink-0 border-t border-gray-300 pt-1 dark:border-border">
         <div className="min-w-0 space-y-px leading-tight">
           {names.map((name, i) => (
-            <div key={i} className="break-words text-[12px] font-bold leading-[1.15] text-[#2a1d15] dark:text-foreground" title={name}>
+            <div key={i} className="truncate text-[12px] font-bold leading-[1.15] text-[#2a1d15] dark:text-foreground" title={name}>
               {name}
             </div>
           ))}
@@ -53,7 +53,7 @@ function renderBookingFooter(room: Room, compact: boolean, mobile = false) {
     <div className="mt-auto w-full min-w-0 shrink-0 border-t border-gray-300 pb-4 pt-1 dark:border-border">
       <div className="space-y-px leading-tight">
         {names.map((name, i) => (
-          <div key={i} className="break-words text-[12px] font-semibold leading-tight text-[#2a1d15] dark:text-foreground" title={name}>
+          <div key={i} className="truncate text-[12px] font-semibold leading-tight text-[#2a1d15] dark:text-foreground" title={name}>
             {name}
           </div>
         ))}
