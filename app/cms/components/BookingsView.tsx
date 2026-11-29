@@ -1320,10 +1320,10 @@ export default function BookingsView({ onModalStateChange }: { onModalStateChang
                   </div>
 
                   <div className="mt-3 text-base text-gray-700 dark:text-foreground">
-                    <div>Бронировал: <span className="font-medium">{booking.bookedBy}</span></div>
+                    <div>Бронировал: <span className="font-normal">{booking.bookedBy}</span></div>
                     <div className="text-gray-600 dark:text-muted-foreground">
                       Гости: {Array.isArray(booking.guests) && booking.guests.length > 0
-                        ? <span className="font-medium text-[#3d2f27] dark:text-foreground">{booking.guests.map((g) => g.name).filter(Boolean).join(', ')}</span>
+                        ? <span className="font-bold text-[#2a1d15] dark:text-foreground">{booking.guests.map((g) => g.name).filter(Boolean).join(', ')}</span>
                         : '—'}
                     </div>
                     {booking.phone && (
@@ -1533,7 +1533,7 @@ export default function BookingsView({ onModalStateChange }: { onModalStateChang
                       </TableCell>
 
                       <TableCell className="min-w-[150px] py-4 align-top">
-                        <div className="text-[18px] font-semibold leading-snug text-[#2a1d15] dark:text-foreground">
+                        <div className="text-[17px] font-normal leading-snug text-[#5b4a3f] dark:text-foreground">
                           {searchQuery ? highlightText(booking.bookedBy, searchQuery) : booking.bookedBy}
                         </div>
                         {booking.notes && (
@@ -1560,7 +1560,7 @@ export default function BookingsView({ onModalStateChange }: { onModalStateChang
                                       <span className="text-sm text-gray-500 dark:text-muted-foreground">{g.name.charAt(0).toUpperCase()}</span>
                                     </div>
                                   )}
-                                  <span className="font-semibold text-[#2a1d15] dark:text-foreground">
+                                  <span className="text-[18px] font-bold text-[#2a1d15] dark:text-foreground">
                                     {searchQuery ? highlightText(g.name || '', searchQuery) : (g.name || '')}
                                   </span>
                                   {g.email && searchQuery && (
