@@ -84,9 +84,9 @@ function renderBookingFooter(room: Room, compact: boolean, mobile = false) {
     <div className="mt-auto w-full min-w-0 shrink-0 border-t border-gray-300 pb-4 pt-1 dark:border-border">
       <div className="space-y-px leading-tight">
         {names.map((name, i) => (
-          <FitName key={i} name={name} className="text-[12px] font-semibold leading-tight text-[#2a1d15] dark:text-foreground" />
+          <FitName key={i} name={name} className="text-[13px] font-semibold leading-tight text-[#2a1d15] dark:text-foreground" />
         ))}
-        <div className="text-[11px] text-gray-600 dark:text-muted-foreground">
+        <div className="text-[12px] text-gray-600 dark:text-muted-foreground">
           {fmt(booking.checkIn)} - {fmt(booking.checkOut)}
         </div>
       </div>
