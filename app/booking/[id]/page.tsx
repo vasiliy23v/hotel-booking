@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { api } from '@/lib/api';
 import type { Room, User, Guest } from '@/types';
@@ -52,6 +52,7 @@ export default function BookingPage() {
   // const _checkInDate = checkIn ? new Date(checkIn) : undefined;
   // const _checkOutDate = checkOut ? new Date(checkOut) : undefined;
   const [guests, setGuests] = useState<Guest[]>([]);
+  const staffGuestPrefilled = useRef(false);
   const [notes, setNotes] = useState('');
   const [manualUserName, setManualUserName] = useState('');
   const [manualUserPhone, setManualUserPhone] = useState('');
@@ -398,6 +399,15 @@ export default function BookingPage() {
     }
   };
 
+  // Только для менеджера/админа: первое поле гостя открыто сразу, как будто нажали «Добавить гостя»
+  useEffect(() => {
+    if (!currentUser || staffGuestPrefilled.current) return;
+    staffGuestPrefilled.current = true;
+    if (currentUser.role === 'manager' || currentUser.role === 'developer') {
+      setGuests((prev) => (prev.length > 0 ? prev : [{ name: '', email: '', phone: '' }]));
+    }
+  }, [currentUser]);
+
   if (loading || !currentUser || !room) {
     return (
       <div className="flex items-center justify-center min-h-screen">
@@ -519,7 +529,7 @@ export default function BookingPage() {
           nights={nights}
           roomPrice={room?.price}
           pricePerPerson={room?.pricePerPerson}
-          guestsCount={room?.pricePerPerson ? (guests.length + (currentUser?.role === 'guest' ? 1 : (includeManager ? 1 : 0))) : undefined}
+          guestsCount={room?.pricePerPerson ? (guests.filter((g) => g.name.trim()).length + (currentUser?.role === 'guest' ? 1 : (includeManager ? 1 : 0))) : undefined}
         />
       ),
     },
