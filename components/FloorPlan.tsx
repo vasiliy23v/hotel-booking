@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { createPortal } from 'react-dom';
 import { Rnd } from 'react-rnd';
 import { 
   Bed, Users, DoorOpen, Lock, CheckCircle, Edit2, Plus, X, Trash2, 
@@ -10,18 +9,6 @@ import {
 } from 'lucide-react';
 import type { Room, Stairs, BookingInfo } from '@/types';
 import { api } from '@/lib/api';
-
-/** Данные для всплывающего окна на плане: по каждой активной брони даты, гости и тот, кто бронировал. */
-function getRoomBookingDetails(room: Room) {
-  const bookings = room.bookings && room.bookings.length > 0 ? room.bookings : room.booking ? [room.booking] : [];
-  return bookings.map((b) => ({
-    key: b.id || `${b.checkIn}-${b.bookedBy}`,
-    checkIn: new Date(b.checkIn).toLocaleDateString('ru-RU'),
-    checkOut: new Date(b.checkOut).toLocaleDateString('ru-RU'),
-    guests: (b.guests || []).map((g) => g.name).filter(Boolean),
-    bookedBy: b.bookedBy,
-  }));
-}
 
 /** Кого из бронировавших не показывать на плане (служебный аккаунт). */
 const HIDDEN_BOOKERS = ['lena l.'];
@@ -140,7 +127,6 @@ export default function FloorPlan({
   const [internalCheckInDate] = useState('');
   const [internalCheckOutDate] = useState('');
   // Состояние для отображения информации о бронировании (хранится в localStorage)
-  const [hoverInfo, setHoverInfo] = useState<{ roomId: string; x: number; y: number } | null>(null);
   const [showBookingInfo, setShowBookingInfo] = useState(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('floorPlan_showBookingInfo');
@@ -2625,15 +2611,6 @@ export default function FloorPlan({
             <div
               key={`${room.id}-${availabilityUpdateKey}`}
               data-room-id={room.id}
-              onMouseEnter={(e) => {
-                if (isManager && !room.isCommon && getRoomBookingDetails(room).length > 0) {
-                  setHoverInfo({ roomId: room.id, x: e.clientX, y: e.clientY });
-                }
-              }}
-              onMouseMove={(e) => {
-                setHoverInfo((prev) => (prev && prev.roomId === room.id ? { roomId: room.id, x: e.clientX, y: e.clientY } : prev));
-              }}
-              onMouseLeave={() => setHoverInfo((prev) => (prev && prev.roomId === room.id ? null : prev))}
               className={`absolute border-2 rounded-lg transition-all overflow-hidden ${
                 getRoomColor(room)
               } ${room.isCommon ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}
@@ -2649,40 +2626,6 @@ export default function FloorPlan({
               onClick={(e) => handleRoomClick(room, e)}
             >
               {roomContent}
-              {hoverInfo?.roomId === room.id &&
-                typeof document !== 'undefined' &&
-                createPortal(
-                  <div
-                    className="pointer-events-none fixed z-[3000] w-72 rounded-2xl border border-[#e3cdb4] bg-[#faf8f5] p-4 text-left shadow-xl"
-                    style={{
-                      left: Math.min(hoverInfo.x + 16, window.innerWidth - 300),
-                      top: Math.min(hoverInfo.y + 16, window.innerHeight - 260),
-                    }}
-                  >
-                    <div className="mb-2 text-base font-semibold text-[#2a1d15]">Комната {room.number}</div>
-                    {getRoomBookingDetails(room).map((d, i) => (
-                      <div key={d.key} className={i > 0 ? 'mt-3 border-t border-[#eadfd3] pt-3' : ''}>
-                        <div className="text-sm text-[#8a7566]">{d.checkIn} — {d.checkOut}</div>
-                        <div className="mt-2 text-sm font-medium text-[#8a7566]">Гости</div>
-                        {d.guests.length > 0 ? (
-                          <ul className="mt-0.5 space-y-0.5">
-                            {d.guests.map((n, gi) => (
-                              <li key={gi} className="text-base font-semibold leading-snug text-[#2a1d15]">{n}</li>
-                            ))}
-                          </ul>
-                        ) : (
-                          <div className="text-base text-[#8a7566]">не указаны</div>
-                        )}
-                        {!isHiddenBooker(d.bookedBy) && (
-                          <div className="mt-2 text-sm text-[#6f5a4c]">
-                            Бронировал: <span className="font-medium text-[#3d2f27]">{d.bookedBy}</span>
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                  </div>,
-                  document.body
-                )}
             </div>
           );
         })}
