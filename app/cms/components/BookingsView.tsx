@@ -1439,7 +1439,7 @@ export default function BookingsView({ onModalStateChange }: { onModalStateChang
                     </div>
                   </TableHead>
                   <TableHead className="text-base text-[#6b5546] dark:text-muted-foreground whitespace-nowrap font-medium">Сумма</TableHead>
-                  <TableHead className="text-base text-[#6b5546] dark:text-muted-foreground whitespace-nowrap font-medium">60%</TableHead>
+                  <TableHead className="text-base text-[#6b5546] dark:text-muted-foreground whitespace-nowrap font-medium">50%</TableHead>
                   {(currentUser?.role === 'manager' || currentUser?.role === 'developer') && (
                     <TableHead className="text-base text-[#6b5546] dark:text-muted-foreground whitespace-nowrap font-medium">Статус оплаты</TableHead>
                   )}
@@ -1661,7 +1661,7 @@ export default function BookingsView({ onModalStateChange }: { onModalStateChang
 
                       <TableCell className="py-3">
                         <div className="text-sm font-semibold text-gray-700 dark:text-foreground">
-                          {totalPrice > 0 ? `${(totalPrice * 0.6).toFixed(2)}€` : <span className="font-medium text-[#8a7566]">—</span>}
+                          {totalPrice > 0 ? `${(totalPrice * 0.5).toFixed(2)}€` : <span className="font-medium text-[#8a7566]">—</span>}
                         </div>
                       </TableCell>
                       
