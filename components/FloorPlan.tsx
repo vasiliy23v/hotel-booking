@@ -29,11 +29,32 @@ function renderBookingFooter(room: Room, compact: boolean) {
   if (!booking) return null;
   const guests = (booking.guests || []).map((g) => g.name).filter(Boolean);
   const fmt = (d: string) => new Date(d).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
+
+  // Узкие карточки (телефон): каждая строка в одну линию с многоточием, без переноса по буквам.
+  if (compact) {
+    return (
+      <div className="mt-auto w-full min-w-0 border-t border-gray-300 pt-1 dark:border-border">
+        <div className="min-w-0 space-y-px leading-tight text-[11px] text-gray-700 dark:text-foreground">
+          {guests.length > 0 && (
+            <div className="truncate font-semibold text-[#2a1d15] dark:text-foreground" title={guests.join(', ')}>
+              {guests.join(', ')}
+            </div>
+          )}
+          <div className="truncate" title={booking.bookedBy}>
+            <span className="text-gray-500 dark:text-muted-foreground">Бронь: </span>
+            <span className="font-semibold">{booking.bookedBy}</span>
+          </div>
+          <div className="truncate pr-4 text-gray-600 dark:text-muted-foreground">
+            {fmt(booking.checkIn)} - {fmt(booking.checkOut)}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div
-      className={`mt-auto w-full border-t border-gray-300 pr-5 dark:border-border ${compact ? 'pt-1' : 'pt-2'}`}
-    >
-      <div className={`space-y-0.5 leading-tight text-gray-700 dark:text-foreground ${compact ? 'text-xs' : 'text-[13px]'}`}>
+    <div className="mt-auto w-full border-t border-gray-300 pr-5 pt-2 dark:border-border">
+      <div className="space-y-0.5 leading-tight text-[13px] text-gray-700 dark:text-foreground">
         {guests.map((name, i) => (
           <div key={i} className="break-words" title={name}>
             <span className="text-gray-500 dark:text-muted-foreground">Гость: </span>
