@@ -23,6 +23,10 @@ function getRoomBookingDetails(room: Room) {
   }));
 }
 
+/** Кого из бронировавших не показывать на плане (служебный аккаунт). */
+const HIDDEN_BOOKERS = ['lena l.'];
+const isHiddenBooker = (name?: string) => HIDDEN_BOOKERS.includes((name || '').trim().toLowerCase());
+
 /** Блок внизу карточки комнаты: сначала гости, затем тот, кто бронировал, и даты (для менеджера). */
 function renderBookingFooter(room: Room, compact: boolean) {
   const booking = room.booking;
@@ -32,6 +36,7 @@ function renderBookingFooter(room: Room, compact: boolean) {
 
   // Узкие карточки (телефон): только главное, каждая строка в одну линию. Даты и полный список гостей - в иконке «i».
   if (compact) {
+    if (guests.length === 0 && isHiddenBooker(booking.bookedBy)) return null;
     return (
       <div className="mt-auto w-full min-w-0 border-t border-gray-300 pt-1 dark:border-border">
         <div className="min-w-0 space-y-px leading-tight text-[12px] text-gray-700 dark:text-foreground">
@@ -40,9 +45,11 @@ function renderBookingFooter(room: Room, compact: boolean) {
               {guests.join(', ')}
             </div>
           )}
-          <div className="truncate pr-5 text-gray-600 dark:text-muted-foreground" title={booking.bookedBy}>
-            от {booking.bookedBy}
-          </div>
+          {!isHiddenBooker(booking.bookedBy) && (
+            <div className="truncate pr-5 text-gray-600 dark:text-muted-foreground" title={booking.bookedBy}>
+              от {booking.bookedBy}
+            </div>
+          )}
         </div>
       </div>
     );
@@ -57,10 +64,12 @@ function renderBookingFooter(room: Room, compact: boolean) {
             <span className="font-semibold text-[#2a1d15] dark:text-foreground">{name}</span>
           </div>
         ))}
-        <div className="break-words" title={booking.bookedBy}>
-          <span className="text-gray-500 dark:text-muted-foreground">Бронь: </span>
-          <span className="font-semibold text-[#2a1d15] dark:text-foreground">{booking.bookedBy}</span>
-        </div>
+        {!isHiddenBooker(booking.bookedBy) && (
+          <div className="break-words" title={booking.bookedBy}>
+            <span className="text-gray-500 dark:text-muted-foreground">Бронь: </span>
+            <span className="font-semibold text-[#2a1d15] dark:text-foreground">{booking.bookedBy}</span>
+          </div>
+        )}
         <div className="text-gray-600 dark:text-muted-foreground">
           {fmt(booking.checkIn)} - {fmt(booking.checkOut)}
         </div>
@@ -2667,9 +2676,11 @@ export default function FloorPlan({
                         ) : (
                           <div className="text-base text-[#8a7566]">не указаны</div>
                         )}
-                        <div className="mt-2 text-sm text-[#6f5a4c]">
-                          Бронировал: <span className="font-medium text-[#3d2f27]">{d.bookedBy}</span>
-                        </div>
+                        {!isHiddenBooker(d.bookedBy) && (
+                          <div className="mt-2 text-sm text-[#6f5a4c]">
+                            Бронировал: <span className="font-medium text-[#3d2f27]">{d.bookedBy}</span>
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>,
