@@ -10,6 +10,24 @@ import {
 import type { Room, Stairs, BookingInfo } from '@/types';
 import { api } from '@/lib/api';
 
+/** Подсказка при наведении на комнату: сначала гости, затем тот, кто бронировал (по каждой активной брони). */
+function getBookingTooltip(room: Room): string | undefined {
+  const bookings = room.bookings && room.bookings.length > 0 ? room.bookings : room.booking ? [room.booking] : [];
+  if (bookings.length === 0) return undefined;
+  const fmt = (d: string) => new Date(d).toLocaleDateString('ru-RU');
+  return bookings
+    .map((b) => {
+      const guests = (b.guests || []).map((g) => g.name).filter(Boolean);
+      const lines = [
+        `Комната ${room.number} · ${fmt(b.checkIn)} — ${fmt(b.checkOut)}`,
+        guests.length > 0 ? `Гости:\n${guests.map((n) => `• ${n}`).join('\n')}` : 'Гости: не указаны',
+        `Бронировал: ${b.bookedBy}`,
+      ];
+      return lines.join('\n');
+    })
+    .join('\n\n');
+}
+
 interface FloorPlanProps {
   rooms: Room[];
   floor: 'EG' | '1OG' | '2OG' | '3OG' | '4OG' | '5OG' | '6OG';
@@ -1962,7 +1980,7 @@ export default function FloorPlan({
                     {/* Информация о бронировании для менеджера в компактном режиме */}
                     {isManager && room.booking && showBookingInfo && (
                       <div className="mt-1 text-[9px] text-gray-700 dark:text-foreground border-t border-gray-300 dark:border-border pt-1">
-                        <div className="font-semibold truncate" title={room.booking.bookedBy}>
+                        <div className="font-semibold truncate" title={getBookingTooltip(room) || room.booking.bookedBy}>
                           {room.booking.bookedBy}
                         </div>
                         <div className="text-gray-600 dark:text-muted-foreground">
@@ -2031,7 +2049,7 @@ export default function FloorPlan({
                     {/* Информация о бронировании для менеджера */}
                     {isManager && room.booking && showBookingInfo && (
                       <div className="mt-2 pt-2 border-t border-gray-300 dark:border-border text-[10px] text-gray-700 dark:text-foreground">
-                        <div className="font-semibold truncate" title={room.booking.bookedBy}>
+                        <div className="font-semibold truncate" title={getBookingTooltip(room) || room.booking.bookedBy}>
                           {room.booking.bookedBy}
                         </div>
                         <div className="text-gray-600 dark:text-muted-foreground">
@@ -2577,6 +2595,7 @@ export default function FloorPlan({
             <div
               key={`${room.id}-${availabilityUpdateKey}`}
               data-room-id={room.id}
+              title={isManager && !room.isCommon ? getBookingTooltip(room) : undefined}
               className={`absolute border-2 rounded-lg transition-all overflow-hidden ${
                 getRoomColor(room)
               } ${room.isCommon ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}
