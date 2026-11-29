@@ -1321,7 +1321,11 @@ export default function BookingsView({ onModalStateChange }: { onModalStateChang
 
                   <div className="mt-3 text-base text-gray-700 dark:text-foreground">
                     <div>Бронировал: <span className="font-medium">{booking.bookedBy}</span></div>
-                    <div className="text-gray-600 dark:text-muted-foreground">Гостей: {guestsCount || '—'}</div>
+                    <div className="text-gray-600 dark:text-muted-foreground">
+                      Гости: {Array.isArray(booking.guests) && booking.guests.length > 0
+                        ? <span className="font-medium text-[#3d2f27] dark:text-foreground">{booking.guests.map((g) => g.name).filter(Boolean).join(', ')}</span>
+                        : '—'}
+                    </div>
                     {booking.phone && (
                       <a href={`tel:${booking.phone}`} className="mt-1 inline-block font-medium text-[#6b4a36] underline underline-offset-2">
                         {booking.phone}
@@ -1408,6 +1412,7 @@ export default function BookingsView({ onModalStateChange }: { onModalStateChang
                       {sortBy !== 'bookedBy' && <ArrowUpDown className="w-3 h-3 text-gray-400" />}
                     </div>
                   </TableHead>
+                  <TableHead className="text-[15px] text-[#8a7566] dark:text-muted-foreground whitespace-nowrap font-medium">Гости</TableHead>
                   <TableHead 
                     className="text-[15px] text-[#8a7566] dark:text-muted-foreground cursor-pointer whitespace-nowrap font-medium"
                     onClick={() => handleSort('bookedDate')}
@@ -1433,7 +1438,6 @@ export default function BookingsView({ onModalStateChange }: { onModalStateChang
                       {sortBy !== 'checkIn' && <ArrowUpDown className="w-3 h-3 text-gray-400" />}
                     </div>
                   </TableHead>
-                  <TableHead className="text-[15px] text-[#8a7566] dark:text-muted-foreground whitespace-nowrap font-medium">Гости</TableHead>
                   <TableHead className="text-[15px] text-[#8a7566] dark:text-muted-foreground whitespace-nowrap font-medium">Сумма</TableHead>
                   {(currentUser?.role === 'manager' || currentUser?.role === 'developer') && (
                     <TableHead className="text-[15px] text-[#8a7566] dark:text-muted-foreground whitespace-nowrap font-medium">Статус оплаты</TableHead>
@@ -1540,37 +1544,7 @@ export default function BookingsView({ onModalStateChange }: { onModalStateChang
                       </TableCell>
                       
                       <TableCell className="py-3">
-                        <div className="text-[17px] text-[#3d2f27] dark:text-foreground">
-                          {new Date(booking.bookedDate).toLocaleDateString('ru-RU')}
-                        </div>
-                      </TableCell>
-                      
-                      <TableCell className="py-3">
-                        <div className="text-[15px] text-[#6b5a4e] dark:text-muted-foreground">
-                          <div>
-                            {searchQuery ? highlightText(booking.email || '', searchQuery) : (booking.email || '')}
-                          </div>
-                          <div className="text-gray-500 dark:text-muted-foreground mt-0.5">{searchQuery ? highlightText(booking.phone || '', searchQuery) : booking.phone}</div>
-                        </div>
-                      </TableCell>
-                      
-                      <TableCell className="py-3">
-                        <div className="whitespace-nowrap text-[17px] text-[#3d2f27] dark:text-foreground">
-                          <span className={!isDateInValidRange(new Date(booking.checkIn)) ? 'font-semibold text-red-600 dark:text-red-400' : ''}>
-                            {new Date(booking.checkIn).toLocaleDateString('ru-RU')}
-                          </span>
-                          <span className="mx-1.5 text-[#b9a493]">→</span>
-                          <span className={!isDateInValidRange(new Date(booking.checkOut)) ? 'font-semibold text-red-600 dark:text-red-400' : ''}>
-                            {new Date(booking.checkOut).toLocaleDateString('ru-RU')}
-                          </span>
-                        </div>
-                        <div className="mt-0.5 text-[15px] text-[#8a7566] dark:text-muted-foreground">
-                          {nights} {nights === 1 ? 'ночь' : nights < 5 ? 'ночи' : 'ночей'}
-                        </div>
-                      </TableCell>
-
-                      <TableCell className="py-3">
-                        <div className="text-xs text-gray-600 dark:text-muted-foreground">
+                        <div className="text-[15px] text-[#3d2f27] dark:text-muted-foreground">
                           {booking.guests && booking.guests.length > 0 ? (
                             <div className="space-y-1">
                               {booking.guests.map((g, i) => (
@@ -1607,6 +1581,37 @@ export default function BookingsView({ onModalStateChange }: { onModalStateChang
                           )}
                         </div>
                       </TableCell>
+
+                      <TableCell className="py-3">
+                        <div className="text-[17px] text-[#3d2f27] dark:text-foreground">
+                          {new Date(booking.bookedDate).toLocaleDateString('ru-RU')}
+                        </div>
+                      </TableCell>
+                      
+                      <TableCell className="py-3">
+                        <div className="text-[15px] text-[#6b5a4e] dark:text-muted-foreground">
+                          <div>
+                            {searchQuery ? highlightText(booking.email || '', searchQuery) : (booking.email || '')}
+                          </div>
+                          <div className="text-gray-500 dark:text-muted-foreground mt-0.5">{searchQuery ? highlightText(booking.phone || '', searchQuery) : booking.phone}</div>
+                        </div>
+                      </TableCell>
+                      
+                      <TableCell className="py-3">
+                        <div className="whitespace-nowrap text-[17px] text-[#3d2f27] dark:text-foreground">
+                          <span className={!isDateInValidRange(new Date(booking.checkIn)) ? 'font-semibold text-red-600 dark:text-red-400' : ''}>
+                            {new Date(booking.checkIn).toLocaleDateString('ru-RU')}
+                          </span>
+                          <span className="mx-1.5 text-[#b9a493]">→</span>
+                          <span className={!isDateInValidRange(new Date(booking.checkOut)) ? 'font-semibold text-red-600 dark:text-red-400' : ''}>
+                            {new Date(booking.checkOut).toLocaleDateString('ru-RU')}
+                          </span>
+                        </div>
+                        <div className="mt-0.5 text-[15px] text-[#8a7566] dark:text-muted-foreground">
+                          {nights} {nights === 1 ? 'ночь' : nights < 5 ? 'ночи' : 'ночей'}
+                        </div>
+                      </TableCell>
+
                       
                       <TableCell className="py-3">
                         {(() => {
