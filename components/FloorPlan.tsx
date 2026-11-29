@@ -23,6 +23,43 @@ function getRoomBookingDetails(room: Room) {
   }));
 }
 
+/** Блок внизу карточки комнаты: сначала гости, затем тот, кто бронировал, и даты (для менеджера). */
+function renderBookingFooter(room: Room, compact: boolean) {
+  const booking = room.booking;
+  if (!booking) return null;
+  const guests = (booking.guests || []).map((g) => g.name).filter(Boolean);
+  const fmt = (d: string) => new Date(d).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
+  return (
+    <div
+      className={`mt-auto w-full border-t border-gray-300 pr-5 dark:border-border ${compact ? 'pt-1' : 'pt-2'}`}
+    >
+      {guests.length > 0 && (
+        <div className="mb-1 space-y-0.5">
+          {guests.map((name, i) => (
+            <div
+              key={i}
+              className={`truncate font-bold leading-tight text-[#2a1d15] dark:text-foreground ${compact ? 'text-[10px]' : 'text-xs'}`}
+              title={name}
+            >
+              {name}
+            </div>
+          ))}
+        </div>
+      )}
+      <div
+        className={`truncate leading-tight text-gray-700 dark:text-foreground ${compact ? 'text-[9px]' : 'text-[10px]'}`}
+        title={booking.bookedBy}
+      >
+        <span className="text-gray-500 dark:text-muted-foreground">Бронь: </span>
+        <span className="font-semibold">{booking.bookedBy}</span>
+      </div>
+      <div className={`leading-tight text-gray-600 dark:text-muted-foreground ${compact ? 'text-[9px]' : 'text-[10px]'}`}>
+        {fmt(booking.checkIn)} - {fmt(booking.checkOut)}
+      </div>
+    </div>
+  );
+}
+
 interface FloorPlanProps {
   rooms: Room[];
   floor: 'EG' | '1OG' | '2OG' | '3OG' | '4OG' | '5OG' | '6OG';
@@ -1974,16 +2011,7 @@ export default function FloorPlan({
                       </div>
                     </div>
                     {/* Информация о бронировании для менеджера в компактном режиме */}
-                    {isManager && room.booking && showBookingInfo && (
-                      <div className="mt-1 text-[9px] text-gray-700 dark:text-foreground border-t border-gray-300 dark:border-border pt-1">
-                        <div className="font-semibold truncate" title={room.booking.bookedBy}>
-                          {room.booking.bookedBy}
-                        </div>
-                        <div className="text-gray-600 dark:text-muted-foreground">
-                          {new Date(room.booking.checkIn).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' })} - {new Date(room.booking.checkOut).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' })}
-                        </div>
-                      </div>
-                    )}
+                    {isManager && room.booking && showBookingInfo && renderBookingFooter(room, true)}
                   </>
                 ) : (
                   // Полный режим для больших комнат
@@ -2043,16 +2071,7 @@ export default function FloorPlan({
                     )}
                     
                     {/* Информация о бронировании для менеджера */}
-                    {isManager && room.booking && showBookingInfo && (
-                      <div className="mt-2 pt-2 border-t border-gray-300 dark:border-border text-[10px] text-gray-700 dark:text-foreground">
-                        <div className="font-semibold truncate" title={room.booking.bookedBy}>
-                          {room.booking.bookedBy}
-                        </div>
-                        <div className="text-gray-600 dark:text-muted-foreground">
-                          {new Date(room.booking.checkIn).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' })} - {new Date(room.booking.checkOut).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' })}
-                        </div>
-                      </div>
-                    )}
+                    {isManager && room.booking && showBookingInfo && renderBookingFooter(room, false)}
                   </>
                 )}
               </div>
