@@ -30,22 +30,18 @@ function renderBookingFooter(room: Room, compact: boolean) {
   const guests = (booking.guests || []).map((g) => g.name).filter(Boolean);
   const fmt = (d: string) => new Date(d).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
 
-  // Узкие карточки (телефон): каждая строка в одну линию с многоточием, без переноса по буквам.
+  // Узкие карточки (телефон): только главное, каждая строка в одну линию. Даты и полный список гостей - в иконке «i».
   if (compact) {
     return (
       <div className="mt-auto w-full min-w-0 border-t border-gray-300 pt-1 dark:border-border">
-        <div className="min-w-0 space-y-px leading-tight text-[11px] text-gray-700 dark:text-foreground">
+        <div className="min-w-0 space-y-px leading-tight text-[12px] text-gray-700 dark:text-foreground">
           {guests.length > 0 && (
-            <div className="truncate font-semibold text-[#2a1d15] dark:text-foreground" title={guests.join(', ')}>
+            <div className="truncate font-bold text-[#2a1d15] dark:text-foreground" title={guests.join(', ')}>
               {guests.join(', ')}
             </div>
           )}
-          <div className="truncate" title={booking.bookedBy}>
-            <span className="text-gray-500 dark:text-muted-foreground">Бронь: </span>
-            <span className="font-semibold">{booking.bookedBy}</span>
-          </div>
-          <div className="truncate pr-4 text-gray-600 dark:text-muted-foreground">
-            {fmt(booking.checkIn)} - {fmt(booking.checkOut)}
+          <div className="truncate pr-5 text-gray-600 dark:text-muted-foreground" title={booking.bookedBy}>
+            от {booking.bookedBy}
           </div>
         </div>
       </div>
@@ -2084,7 +2080,7 @@ export default function FloorPlan({
                     )}
                     
                     {/* Информация о бронировании для менеджера */}
-                    {isManager && room.booking && showBookingInfo && renderBookingFooter(room, false)}
+                    {isManager && room.booking && showBookingInfo && renderBookingFooter(room, scaledWidth < 170)}
                   </>
                 )}
               </div>
