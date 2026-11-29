@@ -31,25 +31,22 @@ const isHiddenBooker = (name?: string) => HIDDEN_BOOKERS.includes((name || '').t
 function renderBookingFooter(room: Room, compact: boolean) {
   const booking = room.booking;
   if (!booking) return null;
-  const guests = (booking.guests || []).map((g) => g.name).filter(Boolean);
   const fmt = (d: string) => new Date(d).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
 
-  // Узкие карточки (телефон): только главное, каждая строка в одну линию. Даты и полный список гостей - в иконке «i».
+  // Имена как в карточке: жирным, по одному на строку; даты ниже мелким серым.
+  // Бронировавший теперь входит в список гостей. Если гостей нет - показываем его (кроме скрытых).
+  let names = (booking.guests || []).map((g) => g.name).filter(Boolean) as string[];
+  if (names.length === 0 && booking.bookedBy && !isHiddenBooker(booking.bookedBy)) {
+    names = [booking.bookedBy];
+  }
+
+  // Узкие карточки (телефон): имена в одну линию, без дат. Даты и полный список - в иконке «i».
   if (compact) {
-    if (guests.length === 0 && isHiddenBooker(booking.bookedBy)) return null;
+    if (names.length === 0) return null;
     return (
       <div className="mt-auto w-full min-w-0 border-t border-gray-300 pt-1 dark:border-border">
-        <div className="min-w-0 space-y-px leading-tight text-[12px] text-gray-700 dark:text-foreground">
-          {guests.length > 0 && (
-            <div className="truncate font-bold text-[#2a1d15] dark:text-foreground" title={guests.join(', ')}>
-              {guests.join(', ')}
-            </div>
-          )}
-          {!isHiddenBooker(booking.bookedBy) && (
-            <div className="truncate pr-5 text-gray-600 dark:text-muted-foreground" title={booking.bookedBy}>
-              от {booking.bookedBy}
-            </div>
-          )}
+        <div className="min-w-0 truncate pr-5 text-[12px] font-bold leading-tight text-[#2a1d15] dark:text-foreground" title={names.join(', ')}>
+          {names.join(', ')}
         </div>
       </div>
     );
@@ -57,20 +54,13 @@ function renderBookingFooter(room: Room, compact: boolean) {
 
   return (
     <div className="mt-auto w-full border-t border-gray-300 pr-5 pt-2 dark:border-border">
-      <div className="space-y-0.5 leading-tight text-[13px] text-gray-700 dark:text-foreground">
-        {guests.map((name, i) => (
-          <div key={i} className="break-words" title={name}>
-            <span className="text-gray-500 dark:text-muted-foreground">Гость: </span>
-            <span className="font-semibold text-[#2a1d15] dark:text-foreground">{name}</span>
+      <div className="space-y-0.5 leading-tight">
+        {names.map((name, i) => (
+          <div key={i} className="break-words text-[13px] font-semibold text-[#2a1d15] dark:text-foreground" title={name}>
+            {name}
           </div>
         ))}
-        {!isHiddenBooker(booking.bookedBy) && (
-          <div className="break-words" title={booking.bookedBy}>
-            <span className="text-gray-500 dark:text-muted-foreground">Бронь: </span>
-            <span className="font-semibold text-[#2a1d15] dark:text-foreground">{booking.bookedBy}</span>
-          </div>
-        )}
-        <div className="text-gray-600 dark:text-muted-foreground">
+        <div className="text-[12px] text-gray-600 dark:text-muted-foreground">
           {fmt(booking.checkIn)} - {fmt(booking.checkOut)}
         </div>
       </div>
