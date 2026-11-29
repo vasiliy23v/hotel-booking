@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
 import { Rnd } from 'react-rnd';
 import { 
   Bed, Users, DoorOpen, Lock, CheckCircle, Edit2, Plus, X, Trash2, 
@@ -19,6 +19,32 @@ function shortName(name: string) {
   const parts = name.trim().split(/\s+/);
   if (parts.length < 2) return name.trim();
   return `${parts[0]} ${parts[1].charAt(0).toUpperCase()}.`;
+}
+
+/** Полное имя, если помещается в карточку; иначе фамилия + инициал (а если и так не влезает - «…»). */
+function FitName({ name, className }: { name: string; className: string }) {
+  const boxRef = useRef<HTMLDivElement>(null);
+  const fullRef = useRef<HTMLSpanElement>(null);
+  const [short, setShort] = useState(false);
+
+  useLayoutEffect(() => {
+    const box = boxRef.current;
+    const full = fullRef.current;
+    if (!box || !full) return;
+    const check = () => setShort(full.offsetWidth > box.clientWidth);
+    check();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(check);
+    ro.observe(box);
+    return () => ro.disconnect();
+  }, [name]);
+
+  return (
+    <div ref={boxRef} className={`relative min-w-0 ${className}`} title={name}>
+      <span ref={fullRef} aria-hidden className="invisible absolute left-0 top-0 whitespace-nowrap">{name}</span>
+      <span className="block truncate">{short ? shortName(name) : name}</span>
+    </div>
+  );
 }
 
 /** Блок внизу карточки комнаты: сначала гости, затем тот, кто бронировал, и даты (для менеджера). */
@@ -46,9 +72,7 @@ function renderBookingFooter(room: Room, compact: boolean, mobile = false) {
       <div className="mt-auto w-full min-w-0 shrink-0 border-t border-gray-300 pt-1 dark:border-border">
         <div className="min-w-0 space-y-px leading-tight">
           {names.map((name, i) => (
-            <div key={i} className="truncate text-[12px] font-bold leading-[1.15] text-[#2a1d15] dark:text-foreground" title={name}>
-              {shortName(name)}
-            </div>
+            <FitName key={i} name={name} className="text-[12px] font-bold leading-[1.15] text-[#2a1d15] dark:text-foreground" />
           ))}
         </div>
       </div>
@@ -60,9 +84,7 @@ function renderBookingFooter(room: Room, compact: boolean, mobile = false) {
     <div className="mt-auto w-full min-w-0 shrink-0 border-t border-gray-300 pb-4 pt-1 dark:border-border">
       <div className="space-y-px leading-tight">
         {names.map((name, i) => (
-          <div key={i} className="truncate text-[12px] font-semibold leading-tight text-[#2a1d15] dark:text-foreground" title={name}>
-            {shortName(name)}
-          </div>
+          <FitName key={i} name={name} className="text-[12px] font-semibold leading-tight text-[#2a1d15] dark:text-foreground" />
         ))}
         <div className="text-[11px] text-gray-600 dark:text-muted-foreground">
           {fmt(booking.checkIn)} - {fmt(booking.checkOut)}
