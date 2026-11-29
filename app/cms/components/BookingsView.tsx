@@ -1386,9 +1386,9 @@ export default function BookingsView({ onModalStateChange }: { onModalStateChang
             <Table className="min-w-[1000px]">
               <TableHeader>
                 <TableRow className="border-b border-gray-200 dark:border-border hover:bg-transparent">
-                  <TableHead className="text-[15px] text-[#8a7566] dark:text-muted-foreground whitespace-nowrap font-medium">Отель и комната</TableHead>
+                  <TableHead className="text-base text-[#6b5546] dark:text-muted-foreground whitespace-nowrap font-medium">Отель и комната</TableHead>
                   <TableHead
-                    className="text-[15px] text-[#8a7566] dark:text-muted-foreground cursor-pointer whitespace-nowrap font-medium"
+                    className="text-base text-[#6b5546] dark:text-muted-foreground cursor-pointer whitespace-nowrap font-medium"
                     onClick={() => handleSort('festival')}
                   >
                     <div className="flex items-center gap-1">
@@ -1401,7 +1401,7 @@ export default function BookingsView({ onModalStateChange }: { onModalStateChang
                     </div>
                   </TableHead>
                   <TableHead 
-                    className="text-[15px] text-[#8a7566] dark:text-muted-foreground cursor-pointer whitespace-nowrap font-medium"
+                    className="text-base text-[#6b5546] dark:text-muted-foreground cursor-pointer whitespace-nowrap font-medium"
                     onClick={() => handleSort('bookedBy')}
                   >
                     <div className="flex items-center gap-1">
@@ -1412,9 +1412,9 @@ export default function BookingsView({ onModalStateChange }: { onModalStateChang
                       {sortBy !== 'bookedBy' && <ArrowUpDown className="w-3 h-3 text-gray-400" />}
                     </div>
                   </TableHead>
-                  <TableHead className="text-[15px] text-[#8a7566] dark:text-muted-foreground whitespace-nowrap font-medium">Гости</TableHead>
+                  <TableHead className="text-base text-[#6b5546] dark:text-muted-foreground whitespace-nowrap font-medium">Гости</TableHead>
                   <TableHead 
-                    className="text-[15px] text-[#8a7566] dark:text-muted-foreground cursor-pointer whitespace-nowrap font-medium"
+                    className="text-base text-[#6b5546] dark:text-muted-foreground cursor-pointer whitespace-nowrap font-medium"
                     onClick={() => handleSort('bookedDate')}
                   >
                     <div className="flex items-center gap-1">
@@ -1425,9 +1425,9 @@ export default function BookingsView({ onModalStateChange }: { onModalStateChang
                       {sortBy !== 'bookedDate' && <ArrowUpDown className="w-3 h-3 text-gray-400" />}
                     </div>
                   </TableHead>
-                  <TableHead className="text-[15px] text-[#8a7566] dark:text-muted-foreground whitespace-nowrap font-medium">Контакты</TableHead>
+                  <TableHead className="text-base text-[#6b5546] dark:text-muted-foreground whitespace-nowrap font-medium">Контакты</TableHead>
                   <TableHead 
-                    className="text-[15px] text-[#8a7566] dark:text-muted-foreground cursor-pointer whitespace-nowrap font-medium"
+                    className="text-base text-[#6b5546] dark:text-muted-foreground cursor-pointer whitespace-nowrap font-medium"
                     onClick={() => handleSort('checkIn')}
                   >
                     <div className="flex items-center gap-1">
@@ -1438,11 +1438,11 @@ export default function BookingsView({ onModalStateChange }: { onModalStateChang
                       {sortBy !== 'checkIn' && <ArrowUpDown className="w-3 h-3 text-gray-400" />}
                     </div>
                   </TableHead>
-                  <TableHead className="text-[15px] text-[#8a7566] dark:text-muted-foreground whitespace-nowrap font-medium">Сумма</TableHead>
+                  <TableHead className="text-base text-[#6b5546] dark:text-muted-foreground whitespace-nowrap font-medium">Сумма</TableHead>
                   {(currentUser?.role === 'manager' || currentUser?.role === 'developer') && (
-                    <TableHead className="text-[15px] text-[#8a7566] dark:text-muted-foreground whitespace-nowrap font-medium">Статус оплаты</TableHead>
+                    <TableHead className="text-base text-[#6b5546] dark:text-muted-foreground whitespace-nowrap font-medium">Статус оплаты</TableHead>
                   )}
-                  <TableHead className="text-[15px] text-[#8a7566] dark:text-muted-foreground whitespace-nowrap sticky right-0 bg-white dark:bg-card z-10 font-medium">Действия</TableHead>
+                  <TableHead className="text-base text-[#6b5546] dark:text-muted-foreground whitespace-nowrap sticky right-0 bg-white dark:bg-card z-10 font-medium">Действия</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -1532,8 +1532,8 @@ export default function BookingsView({ onModalStateChange }: { onModalStateChang
                         })()}
                       </TableCell>
 
-                      <TableCell className="py-3">
-                        <div className="text-[17px] font-medium text-[#3d2f27] dark:text-foreground">
+                      <TableCell className="min-w-[150px] py-4 align-top">
+                        <div className="text-[18px] font-semibold leading-snug text-[#2a1d15] dark:text-foreground">
                           {searchQuery ? highlightText(booking.bookedBy, searchQuery) : booking.bookedBy}
                         </div>
                         {booking.notes && (
@@ -1543,8 +1543,8 @@ export default function BookingsView({ onModalStateChange }: { onModalStateChang
                         )}
                       </TableCell>
                       
-                      <TableCell className="py-3">
-                        <div className="text-[17px] font-medium text-[#3d2f27] dark:text-foreground">
+                      <TableCell className="min-w-[240px] py-4 align-top">
+                        <div className="text-[17px] font-medium leading-snug text-[#3d2f27] dark:text-foreground">
                           {booking.guests && booking.guests.length > 0 ? (
                             <div className="space-y-1.5">
                               {booking.guests.map((g, i) => (
