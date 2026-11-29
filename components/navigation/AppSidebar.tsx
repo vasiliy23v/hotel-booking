@@ -125,16 +125,16 @@ export function AppSidebar({
         {isManager && (
           <>
             <NavItem
-              icon={CalendarCheck}
-              label="Бронирования"
-              active={viewMode === "bookings"}
-              onClick={() => onViewModeChange?.("bookings")}
-            />
-            <NavItem
               icon={BedDouble}
               label="Отели"
               active={viewMode === "hotels"}
               onClick={() => pickHotel("")}
+            />
+            <NavItem
+              icon={CalendarCheck}
+              label="Бронирования"
+              active={viewMode === "bookings"}
+              onClick={() => onViewModeChange?.("bookings")}
             />
             <NavItem
               icon={Users}

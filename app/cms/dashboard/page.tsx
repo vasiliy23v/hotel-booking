@@ -175,17 +175,17 @@ export default function CMSDashboard() {
       <MobileNav
         items={[
           {
+            id: 'hotels',
+            label: 'Отели',
+            icon: BedDouble,
+            onClick: () => setViewMode('hotels'),
+          },
+          {
             id: 'bookings',
             label: 'Брони',
             icon: CalendarCheck,
             onClick: () => setViewMode('bookings'),
             badge: bookingStats.unconfirmed > 0 ? bookingStats.unconfirmed : undefined,
-          },
-          {
-            id: 'hotels',
-            label: 'Отели',
-            icon: BedDouble,
-            onClick: () => setViewMode('hotels'),
           },
           {
             id: 'users',
