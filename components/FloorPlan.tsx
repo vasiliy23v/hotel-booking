@@ -23,6 +23,9 @@ function renderBookingFooter(room: Room, compact: boolean, mobile = false) {
   // Имена как в карточке: жирным, по одному на строку; даты ниже мелким серым.
   // Бронировавший теперь входит в список гостей. Если гостей нет - показываем его (кроме скрытых).
   let names = (booking.guests || []).map((g) => g.name).filter(Boolean) as string[];
+  // Сначала тот, кто бронировал, затем остальные гости
+  const bookerKey = (booking.bookedBy || '').trim().toLowerCase();
+  names = [...names.filter((n) => n.trim().toLowerCase() === bookerKey), ...names.filter((n) => n.trim().toLowerCase() !== bookerKey)];
   if (names.length === 0 && booking.bookedBy && !isHiddenBooker(booking.bookedBy)) {
     names = [booking.bookedBy];
   }
@@ -2871,7 +2874,7 @@ export default function FloorPlan({
                             )}
                             {booking.guests && booking.guests.length > 0 && (
                               <div className="text-xs text-gray-500 dark:text-muted-foreground">
-                                👥 Гости: {booking.guests.map(g => g.name).join(', ')}
+                                👥 Гости: {[...booking.guests].sort((a, b) => Number((b.name || '').trim().toLowerCase() === booking.bookedBy.trim().toLowerCase()) - Number((a.name || '').trim().toLowerCase() === booking.bookedBy.trim().toLowerCase())).map(g => g.name).join(', ')}
                               </div>
                             )}
                             {booking.isPaid && (

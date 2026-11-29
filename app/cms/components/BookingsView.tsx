@@ -1323,7 +1323,7 @@ export default function BookingsView({ onModalStateChange }: { onModalStateChang
                     <div>Бронировал: <span className="font-normal">{booking.bookedBy}</span></div>
                     <div className="text-gray-600 dark:text-muted-foreground">
                       Гости: {Array.isArray(booking.guests) && booking.guests.length > 0
-                        ? <span className="font-bold text-[#2a1d15] dark:text-foreground">{booking.guests.map((g) => g.name).filter(Boolean).join(', ')}</span>
+                        ? <span className="font-bold text-[#2a1d15] dark:text-foreground">{[...booking.guests].sort((a, b) => Number((b.name || '').trim().toLowerCase() === booking.bookedBy.trim().toLowerCase()) - Number((a.name || '').trim().toLowerCase() === booking.bookedBy.trim().toLowerCase())).map((g) => g.name).filter(Boolean).join(', ')}</span>
                         : '—'}
                     </div>
                     {booking.phone && (
@@ -1547,7 +1547,7 @@ export default function BookingsView({ onModalStateChange }: { onModalStateChang
                         <div className="text-[17px] font-medium leading-snug text-[#3d2f27] dark:text-foreground">
                           {booking.guests && booking.guests.length > 0 ? (
                             <div className="space-y-1.5">
-                              {booking.guests.map((g, i) => (
+                              {[...booking.guests].sort((a, b) => Number((b.name || '').trim().toLowerCase() === booking.bookedBy.trim().toLowerCase()) - Number((a.name || '').trim().toLowerCase() === booking.bookedBy.trim().toLowerCase())).map((g, i) => (
                                 <div key={i} className="flex items-center gap-2.5">
                                   {g.image ? (
                                     <img
@@ -1971,7 +1971,7 @@ export default function BookingsView({ onModalStateChange }: { onModalStateChang
                           Гости ({booking.guests.length})
                         </h3>
                         <div className="space-y-2">
-                          {booking.guests.map((guest, index) => (
+                          {[...booking.guests].sort((a, b) => Number((b.name || '').trim().toLowerCase() === booking.bookedBy.trim().toLowerCase()) - Number((a.name || '').trim().toLowerCase() === booking.bookedBy.trim().toLowerCase())).map((guest, index) => (
                             <div key={index} className="flex items-center gap-3 p-2 bg-white dark:bg-card rounded border border-gray-200 dark:border-border">
                               {guest.image ? (
                                 <img
