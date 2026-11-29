@@ -14,6 +14,13 @@ import { api } from '@/lib/api';
 const HIDDEN_BOOKERS = ['lena l.'];
 const isHiddenBooker = (name?: string) => HIDDEN_BOOKERS.includes((name || '').trim().toLowerCase());
 
+/** Фамилия целиком, имя - инициалом («Pysarenko O.»), чтобы фамилия не обрезалась на узкой карточке. */
+function shortName(name: string) {
+  const parts = name.trim().split(/\s+/);
+  if (parts.length < 2) return name.trim();
+  return `${parts[0]} ${parts[1].charAt(0).toUpperCase()}.`;
+}
+
 /** Блок внизу карточки комнаты: сначала гости, затем тот, кто бронировал, и даты (для менеджера). */
 function renderBookingFooter(room: Room, compact: boolean, mobile = false) {
   const booking = room.booking;
@@ -40,7 +47,7 @@ function renderBookingFooter(room: Room, compact: boolean, mobile = false) {
         <div className="min-w-0 space-y-px leading-tight">
           {names.map((name, i) => (
             <div key={i} className="truncate text-[12px] font-bold leading-[1.15] text-[#2a1d15] dark:text-foreground" title={name}>
-              {name}
+              {shortName(name)}
             </div>
           ))}
         </div>
@@ -54,7 +61,7 @@ function renderBookingFooter(room: Room, compact: boolean, mobile = false) {
       <div className="space-y-px leading-tight">
         {names.map((name, i) => (
           <div key={i} className="truncate text-[12px] font-semibold leading-tight text-[#2a1d15] dark:text-foreground" title={name}>
-            {name}
+            {shortName(name)}
           </div>
         ))}
         <div className="text-[11px] text-gray-600 dark:text-muted-foreground">
