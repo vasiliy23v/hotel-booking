@@ -34,11 +34,11 @@ function renderBookingFooter(room: Room, compact: boolean) {
       className={`mt-auto w-full border-t border-gray-300 pr-5 dark:border-border ${compact ? 'pt-1' : 'pt-2'}`}
     >
       {guests.length > 0 && (
-        <div className="mb-1 space-y-0.5">
+        <div className="mb-1.5 space-y-0.5">
           {guests.map((name, i) => (
             <div
               key={i}
-              className={`truncate font-bold leading-tight text-[#2a1d15] dark:text-foreground ${compact ? 'text-[10px]' : 'text-xs'}`}
+              className={`break-words font-bold leading-tight text-[#2a1d15] dark:text-foreground ${compact ? 'text-[14px]' : 'text-base'}`}
               title={name}
             >
               {name}
@@ -47,13 +47,13 @@ function renderBookingFooter(room: Room, compact: boolean) {
         </div>
       )}
       <div
-        className={`truncate leading-tight text-gray-700 dark:text-foreground ${compact ? 'text-[9px]' : 'text-[10px]'}`}
+        className={`truncate leading-tight text-gray-700 dark:text-foreground ${compact ? 'text-xs' : 'text-[13px]'}`}
         title={booking.bookedBy}
       >
         <span className="text-gray-500 dark:text-muted-foreground">Бронь: </span>
         <span className="font-semibold">{booking.bookedBy}</span>
       </div>
-      <div className={`leading-tight text-gray-600 dark:text-muted-foreground ${compact ? 'text-[9px]' : 'text-[10px]'}`}>
+      <div className={`leading-tight text-gray-600 dark:text-muted-foreground ${compact ? 'text-xs' : 'text-[13px]'}`}>
         {fmt(booking.checkIn)} - {fmt(booking.checkOut)}
       </div>
     </div>
