@@ -59,7 +59,7 @@ export async function POST(request: NextRequest) {
       userId: undefined, // Будет заполнено на клиенте
       userName: 'Система',
       userRole: undefined, // Будет заполнено на клиенте
-      action: 'api_error', // Используем общее действие для запросов без изменений
+      action: 'availability_checked',
       entity: 'room',
       details: {
         action: 'check_availability',

@@ -31,6 +31,7 @@ export type LogAction =
   | 'booking_date_range_updated'
   | 'registration_token_created'
   | 'data_restored'
+  | 'availability_checked'
   | 'api_error';
 
 export type LogEntity = 'room' | 'booking' | 'hotel' | 'user' | 'system' | 'stairs' | 'invite' | 'feedback' | 'email' | 'booking_date_range' | 'registration_token';

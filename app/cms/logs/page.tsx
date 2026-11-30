@@ -227,6 +227,7 @@ export default function LogsPage() {
       hotel_updated: 'Обновление отеля',
       user_login: 'Вход в систему',
       user_register: 'Регистрация',
+      availability_checked: 'Проверка доступности',
       api_error: 'Ошибка API',
     };
     return labels[action] || action;
