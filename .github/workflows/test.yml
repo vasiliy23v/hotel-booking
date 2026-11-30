@@ -16,7 +16,9 @@ jobs:
   test:
     name: Run Tests
     runs-on: ubuntu-latest
-    
+    env:
+      TEST_DATABASE_URL: ${{ secrets.TEST_DATABASE_URL }}
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -51,7 +53,7 @@ jobs:
         continue-on-error: false
 
       - name: Run tests with database (опционально)
-        if: ${{ secrets.TEST_DATABASE_URL != '' }}
+        if: ${{ env.TEST_DATABASE_URL != '' }}
         run: npm test
         env:
           CI: true
