@@ -84,12 +84,10 @@ export default function LogsPage() {
   
   // Фильтры
   const [selectedUser, setSelectedUser] = useState<string>('');
-  const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [entityFilter, setEntityFilter] = useState<string>('all');
   const [startDate, setStartDate] = useState<Date>();
   const [endDate, setEndDate] = useState<Date>();
-  const [showStats, setShowStats] = useState(true);
   
   // Пагинация
   const [currentPage, setCurrentPage] = useState(1);
@@ -353,10 +351,6 @@ export default function LogsPage() {
     }
   };
 
-  const filteredStats = userStats.filter(stat =>
-    stat.userName.toLowerCase().includes(searchQuery.toLowerCase())
-  );
-
   // Экран ввода пароля
   if (passwordRequired && !isAuthenticated) {
     return (
@@ -409,50 +403,44 @@ export default function LogsPage() {
         </div>
       </div>
 
-      {/* Статистика по пользователям */}
-      {showStats && (
-        <div className="bg-white rounded-lg shadow mb-6 p-6">
-          <div className="flex justify-between items-center mb-4">
-            <h2 className="text-xl font-semibold">Статистика по пользователям</h2>
-            <Button variant="ghost" size="sm" onClick={() => setShowStats(false)}>
-              Скрыть
-            </Button>
-          </div>
-          <Input
-            placeholder="Поиск по имени пользователя..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="mb-4"
-          />
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filteredStats.map((stat, index) => (
-              <div
-                key={index}
-                className="border border-gray-200 dark:border-border rounded-lg p-4 hover:shadow-lg transition-shadow cursor-pointer bg-white dark:bg-card"
-                onClick={() => {
-                  setSelectedUser(stat.userName);
-                  setShowStats(false);
-                }}
+      {/* Статистика по пользователям: компактные чипы, клик = фильтр */}
+      <div className="bg-white dark:bg-card rounded-lg shadow mb-6 p-4 border border-gray-200 dark:border-border">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-sm font-medium text-gray-600 dark:text-gray-400 mr-1">Кто действовал:</span>
+          <button
+            type="button"
+            onClick={() => setSelectedUser('')}
+            className={`rounded-full border px-3 py-1 text-sm transition-colors ${
+              selectedUser === ''
+                ? 'bg-[#6b4a36] text-white border-[#6b4a36]'
+                : 'bg-white dark:bg-card text-gray-700 dark:text-gray-300 border-gray-200 hover:bg-gray-50'
+            }`}
+          >
+            Все
+          </button>
+          {userStats.map((stat) => {
+            const active = selectedUser === stat.userName;
+            return (
+              <button
+                key={stat.userName}
+                type="button"
+                title={stat.userRole ? `${stat.userName} · ${stat.userRole}` : stat.userName}
+                onClick={() => setSelectedUser(active ? '' : stat.userName)}
+                className={`rounded-full border px-3 py-1 text-sm transition-colors ${
+                  active
+                    ? 'bg-[#6b4a36] text-white border-[#6b4a36]'
+                    : 'bg-white dark:bg-card text-gray-700 dark:text-gray-300 border-gray-200 hover:bg-gray-50'
+                }`}
               >
-                <div className="font-semibold text-lg text-gray-900 dark:text-foreground">{stat.userName}</div>
-                <div className="text-sm text-gray-600 dark:text-gray-400">
-                  {stat.userRole && <span className="capitalize">{stat.userRole}</span>}
-                </div>
-                <div className="text-2xl font-bold text-blue-600 dark:text-blue-400 mt-2">
+                {stat.userName}
+                <span className={`ml-2 font-semibold ${active ? 'text-white' : 'text-[#6b4a36]'}`}>
                   {stat.totalActions}
-                  <span className="text-sm font-normal text-gray-600 dark:text-gray-400 ml-2">действий</span>
-                </div>
-              </div>
-            ))}
-          </div>
+                </span>
+              </button>
+            );
+          })}
         </div>
-      )}
-
-      {!showStats && (
-        <Button variant="outline" size="sm" onClick={() => setShowStats(true)} className="mb-4">
-          Показать статистику
-        </Button>
-      )}
+      </div>
 
       {/* Фильтры */}
       <div className="bg-white dark:bg-card rounded-lg shadow mb-6 p-6 border border-gray-200 dark:border-border">
