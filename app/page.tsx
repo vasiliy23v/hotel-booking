@@ -172,20 +172,12 @@ export default function Home() {
                 </button>
               </div>
 
-              <div className="space-y-2 text-center">
+              <div className="text-center">
                 <a
                   href="/forgot-password"
                   className="block text-base font-medium text-[#6b4a36] hover:underline"
                 >
                   Забыли пароль? Восстановить по почте
-                </a>
-                <a
-                  href="https://t.me/vasiliy_shef"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block text-sm text-[#6f625a] hover:underline"
-                >
-                  Не приходит письмо? Напишите мне в Telegram
                 </a>
               </div>
 

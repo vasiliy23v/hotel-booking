@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { serif } from '@/lib/fonts';
 
@@ -10,6 +10,14 @@ export default function ForgotPasswordPage() {
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState('');
+  const [secondsLeft, setSecondsLeft] = useState(30);
+
+  // После отправки письма ждём 30 секунд, и только потом показываем контакт поддержки
+  useEffect(() => {
+    if (!sent || secondsLeft <= 0) return;
+    const timer = setTimeout(() => setSecondsLeft((s) => s - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [sent, secondsLeft]);
 
   const submit = async () => {
     if (!email.includes('@')) {
@@ -42,8 +50,47 @@ export default function ForgotPasswordPage() {
         {sent ? (
           <>
             <p className="mt-4 text-center text-lg text-[#6f625a]">
-              Если такой адрес есть у нас, мы отправили на него письмо со ссылкой. Проверьте также «Спам».
+              Если такой адрес есть у нас, мы отправили на него письмо со ссылкой для нового пароля.
             </p>
+            <ol className="mt-8 space-y-4 text-lg text-[#2a1d15]">
+              <li className="flex gap-3">
+                <span className="font-semibold text-[#6b4a36]">1.</span>
+                <span>
+                  Подождите около 30 секунд.
+                  {secondsLeft > 0 && (
+                    <span className="ml-2 text-[#6f625a]">Осталось: {secondsLeft} с</span>
+                  )}
+                </span>
+              </li>
+              <li className="flex gap-3">
+                <span className="font-semibold text-[#6b4a36]">2.</span>
+                <span>Проверьте почту, во входящих.</span>
+              </li>
+              <li className="flex gap-3">
+                <span className="font-semibold text-[#6b4a36]">3.</span>
+                <span>Проверьте папку «Спам» («Нежелательная почта»).</span>
+              </li>
+              <li className="flex gap-3">
+                <span className="font-semibold text-[#6b4a36]">4.</span>
+                <span>
+                  Если письма всё равно нет, свяжитесь со мной напрямую.
+                  {secondsLeft <= 0 ? (
+                    <a
+                      href="https://t.me/vasiliy_shef"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-2 block font-medium text-[#6b4a36] hover:underline"
+                    >
+                      Написать в Telegram
+                    </a>
+                  ) : (
+                    <span className="mt-1 block text-base text-[#6f625a]">
+                      Контакт появится через {secondsLeft} с
+                    </span>
+                  )}
+                </span>
+              </li>
+            </ol>
             <Link href="/" className="mt-8 block text-center text-lg font-medium text-[#6b4a36] hover:underline">
               Вернуться ко входу
             </Link>
