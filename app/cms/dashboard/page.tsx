@@ -11,6 +11,7 @@ import HotelsView from '../components/HotelsView';
 import UsersManagementView from '../components/UsersManagementView';
 import BookingsView from '../components/BookingsView';
 import FeedbackView from '../components/FeedbackView';
+import LogsView from '../components/LogsView';
 import BookingDateRangesView from '../components/BookingDateRangesView';
 import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
 import { AppSidebar } from '@/components/navigation/AppSidebar';
@@ -20,7 +21,7 @@ import { MobileNav } from '@/components/navigation/MobileNav';
 export default function CMSDashboard() {
   const router = useRouter();
   const [currentUser, setCurrentUser] = useState<User | null>(null);
-  const [viewMode, setViewMode] = useState<'hotels' | 'users' | 'bookings' | 'feedback' | 'dateRanges'>('hotels');
+  const [viewMode, setViewMode] = useState<'hotels' | 'users' | 'bookings' | 'feedback' | 'dateRanges' | 'logs'>('hotels');
   const [selectedHotel, setSelectedHotel] = useState<string>('');
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [hotels, setHotels] = useState<Hotel[]>([]);
@@ -120,6 +121,7 @@ export default function CMSDashboard() {
                   : viewMode === 'hotels' ? 'Отели'
                   : viewMode === 'users' ? 'Пользователи'
                   : viewMode === 'dateRanges' ? 'Фестивали'
+                  : viewMode === 'logs' ? 'Логи системы'
                   : 'Отзывы'}
               </h1>
             </div>
@@ -167,6 +169,10 @@ export default function CMSDashboard() {
 
         {viewMode === 'dateRanges' && (
           <BookingDateRangesView />
+        )}
+
+        {viewMode === 'logs' && (
+          <LogsView onBack={() => setViewMode('hotels')} />
         )}
         </main>
       </SidebarInset>

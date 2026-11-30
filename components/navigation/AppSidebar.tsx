@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
 import { LogoutDialog } from "@/components/LogoutDialog";
 import {
   BedDouble,
@@ -80,7 +79,6 @@ export function AppSidebar({
   onLogout,
   onLoadBookings,
 }: AppSidebarProps) {
-  const router = useRouter();
   const isManager =
     currentUser.role === "manager" || currentUser.role === "developer";
   const isGuest = currentUser.role === "guest";
@@ -193,7 +191,8 @@ export function AppSidebar({
           <NavItem
             icon={Lock}
             label="Логи системы"
-            onClick={() => router.push("/cms/logs")}
+            active={viewMode === "logs"}
+            onClick={() => onViewModeChange?.("logs")}
             small
           />
           <NavItem
