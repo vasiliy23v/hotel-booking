@@ -42,6 +42,11 @@ function delay(ms: number): Promise<void> {
 function parseAction(method: string, url: string): { action: string; entity: string } {
   const path = url.split('?')[0];
   
+  // Проверка доступности комнат: это POST, но он ничего не создаёт
+  if (path.includes('/api/rooms/availability')) {
+    return { action: 'availability_checked', entity: 'room' };
+  }
+
   // Комнаты
   if (path.includes('/api/rooms')) {
     if (method === 'POST') return { action: 'room_created', entity: 'room' };
