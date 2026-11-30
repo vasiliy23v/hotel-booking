@@ -10,12 +10,6 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const { roomIds, checkIn, checkOut, excludeBookingId } = body;
 
-    // Получаем IP адрес и User-Agent из запроса
-    const ipAddress = request.headers.get('x-forwarded-for') || 
-                      request.headers.get('x-real-ip') || 
-                      'unknown';
-    const userAgent = request.headers.get('user-agent') || 'unknown';
-
     if (!roomIds || !Array.isArray(roomIds) || !checkIn || !checkOut) {
       return NextResponse.json(
         { error: 'roomIds (array), checkIn и checkOut обязательны' },
@@ -52,31 +46,7 @@ export async function POST(request: NextRequest) {
       })
     );
 
-    // Логируем проверку доступности
-    const duration = Date.now() - startTime;
-    const availableCount = Object.values(availability).filter(v => v).length;
-    await logActivity({
-      userId: undefined, // Будет заполнено на клиенте
-      userName: 'Система',
-      userRole: undefined, // Будет заполнено на клиенте
-      action: 'availability_checked',
-      entity: 'room',
-      details: {
-        action: 'check_availability',
-        roomIdsCount: roomIds.length,
-        availableCount,
-        unavailableCount: roomIds.length - availableCount,
-        checkIn,
-        checkOut,
-        excludeBookingId,
-      },
-      status: 'success',
-      ipAddress: ipAddress.split(',')[0].trim(),
-      userAgent,
-      duration,
-    }).catch(() => {
-      // Тихо игнорируем ошибки логирования
-    });
+    // Успешные проверки доступности не логируем (шум), только ошибки
 
     return NextResponse.json(availability);
   } catch (error: unknown) {

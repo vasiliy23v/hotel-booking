@@ -141,7 +141,8 @@ export async function apiRequest<T = unknown>(
       const isBookingOperation = entity === 'booking';
       const shouldLogSuccess = method === 'POST' || method === 'PUT' || (isBookingOperation && method === 'DELETE');
       
-      if (logAction && shouldLogSuccess) {
+      const isNoise = action === 'availability_checked' || action === 'api_request';
+      if (logAction && shouldLogSuccess && !isNoise) {
         const dataWithId = data as { id?: string } | null;
         
         // Для бронирований добавляем детальную информацию со всеми полями
