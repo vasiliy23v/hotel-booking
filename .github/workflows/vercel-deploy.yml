@@ -27,6 +27,9 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+        env:
+          # postinstall запускает prisma generate, ему нужна переменная (подключение к БД не требуется)
+          DATABASE_URL: ${{ secrets.DATABASE_URL || 'postgresql://user:password@localhost:5432/db' }}
 
       - name: Generate Prisma Client
         run: npx prisma generate
@@ -62,6 +65,9 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+        env:
+          # postinstall запускает prisma generate, ему нужна переменная (подключение к БД не требуется)
+          DATABASE_URL: ${{ secrets.DATABASE_URL || 'postgresql://user:password@localhost:5432/db' }}
 
       - name: Generate Prisma Client
         run: npx prisma generate
