@@ -35,6 +35,12 @@ export async function POST(request: NextRequest) {
     }
     const hash = crypto.createHash('sha256').update(password).digest('hex');
     await updateUser(user.id, { password: hash });
+    // Человек подтвердил владение почтой по ссылке, поэтому сразу входим (как при обычном входе)
+    const updated = await prisma.user.findUnique({ where: { id: user.id } });
+    if (updated) {
+      const { password: _password, ...userWithoutPassword } = updated;
+      return NextResponse.json({ ok: true, user: userWithoutPassword });
+    }
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error('Reset password error:', error);

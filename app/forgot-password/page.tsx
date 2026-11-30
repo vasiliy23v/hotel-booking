@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { Mail, MailCheck } from 'lucide-react';
 import { serif } from '@/lib/fonts';
 
 
@@ -44,6 +45,9 @@ export default function ForgotPasswordPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#faf8f5] px-6">
       <div className="w-full max-w-md">
+        <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-[#f1ece6] text-[#6b4a36]">
+          {sent ? <MailCheck className="h-9 w-9" aria-hidden="true" /> : <Mail className="h-9 w-9" aria-hidden="true" />}
+        </div>
         <h1 className={`${serif.className} text-center text-4xl font-semibold text-[#2a1d15]`}>
           Забыли пароль?
         </h1>
