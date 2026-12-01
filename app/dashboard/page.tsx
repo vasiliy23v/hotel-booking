@@ -130,6 +130,8 @@ export default function Dashboard() {
   >({});
   const [loadingAvailability, setLoadingAvailability] = useState(false);
   const [availKey, setAvailKey] = useState('');
+  // Свободные комнаты по отелям на выбранные даты (для карточек на экране выбора отеля)
+  const [hotelCounts, setHotelCounts] = useState<{ key: string; counts: Record<string, { total: number; free: number }> } | null>(null);
   const [allowedDateRanges, setAllowedDateRanges] = useState<Array<{ startDate: string; endDate: string }>>([]);
 
   // Состояние для бронирований
@@ -626,6 +628,20 @@ export default function Dashboard() {
 
     return () => clearTimeout(timeoutId);
   }, [dateFilterEnabled, checkInDate, checkOutDate, rooms, selectedHotel]);
+
+  // Свободные комнаты по каждому отелю на те же даты, что и на плане (иначе число на карточке не сходится с бейджами этажей)
+  useEffect(() => {
+    const valid = dateFilterEnabled && !!checkInDate && !!checkOutDate && checkOutDate > checkInDate;
+    const key = valid ? `${checkInDate}|${checkOutDate}` : 'festival';
+    let cancelled = false;
+    const t = setTimeout(() => {
+      api
+        .getHotelRoomCounts(valid ? checkInDate : undefined, valid ? checkOutDate : undefined)
+        .then((res) => { if (!cancelled) setHotelCounts({ key, counts: res.counts }); })
+        .catch(() => { if (!cancelled) setHotelCounts(null); });
+    }, 300);
+    return () => { cancelled = true; clearTimeout(t); };
+  }, [dateFilterEnabled, checkInDate, checkOutDate]);
 
   const handleLogout = () => {
     setShowLogoutDialog(true);
@@ -1401,12 +1417,15 @@ export default function Dashboard() {
                           const hotelRoomsCount = rooms.filter(
                             (r) => r.hotelId === hotel.id && isRoomCountable(r, hotelFloorList)
                           ).length;
-                          const availableCount = rooms.filter(
-                            (r) =>
-                              r.hotelId === hotel.id &&
-                              !r.booking &&
-                              isRoomCountable(r, hotelFloorList)
-                          ).length;
+                          const countsKey =
+                            dateFilterEnabled && checkInDate && checkOutDate && checkOutDate > checkInDate
+                              ? `${checkInDate}|${checkOutDate}`
+                              : 'festival';
+                          // null — данные ещё грузятся (число не показываем, чтобы оно не «прыгало»)
+                          const availableCount =
+                            hotelCounts && hotelCounts.key === countsKey
+                              ? (hotelCounts.counts[hotel.id]?.free ?? 0)
+                              : null;
 
                           return (
                             <div
@@ -1450,10 +1469,14 @@ export default function Dashboard() {
                               <p className="mt-2 text-lg text-[#4a3a30]">
                                 {hotelRoomsCount}{" "}
                                 {hotelRoomsCount === 1 ? "номер" : hotelRoomsCount < 5 ? "номера" : "номеров"}
-                                {availableCount > 0 && (
-                                  <span className="font-semibold text-[#2f6b3a]">
-                                    {" · "}свободно {availableCount}
-                                  </span>
+                                {availableCount === null ? (
+                                  <span className="ml-2 inline-block h-4 w-20 animate-pulse rounded bg-[#efe3d6] align-middle" />
+                                ) : (
+                                  availableCount > 0 && (
+                                    <span className="font-semibold text-[#2f6b3a]">
+                                      {" · "}свободно {availableCount}
+                                    </span>
+                                  )
                                 )}
                               </p>
 

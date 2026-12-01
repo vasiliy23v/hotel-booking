@@ -257,8 +257,9 @@ export class ApiClient {
     });
   }
 
-  async getHotelRoomCounts() {
-    return this.request<{ festival: { name: string | null; startDate: string; endDate: string } | null; counts: Record<string, { total: number; free: number }> }>('/hotels/room-counts');
+  async getHotelRoomCounts(checkIn?: string, checkOut?: string) {
+    const query = checkIn && checkOut ? `?checkIn=${checkIn}&checkOut=${checkOut}` : '';
+    return this.request<{ festival: { name: string | null; startDate: string; endDate: string } | null; counts: Record<string, { total: number; free: number }> }>(`/hotels/room-counts${query}`);
   }
 
   async getBookingStats() {
