@@ -70,10 +70,23 @@ export default function RegistrationPage() {
         return;
       }
 
+      // Токен уже проверялся раньше (человек пришёл со входа) — показываем форму сразу,
+      // а актуальность перепроверяем в фоне, не заставляя ждать ответа сервера
+      let optimistic = false;
+      try {
+        if (localStorage.getItem('registrationToken') === actualToken) {
+          optimistic = true;
+          setTokenValid(true);
+          setValidating(false);
+        }
+      } catch {}
+
       try {
         const response = await fetch(`/api/registration-token?verify=true&token=${encodeURIComponent(actualToken)}`);
         
         if (!response.ok) {
+          // Сбой сервера в фоне не должен прятать уже открытую форму
+          if (optimistic) return;
           const errorData = await response.json().catch(() => ({ error: 'Ошибка сервера' }));
           setError(errorData.error || 'Ошибка при проверке токена');
           setTokenValid(false);
@@ -97,8 +110,10 @@ export default function RegistrationPage() {
         }
       } catch (error) {
         console.error('Ошибка при проверке токена:', error);
-        setError('Ошибка при проверке токена');
-        setTokenValid(false);
+        if (!optimistic) {
+          setError('Ошибка при проверке токена');
+          setTokenValid(false);
+        }
       } finally {
         setValidating(false);
       }

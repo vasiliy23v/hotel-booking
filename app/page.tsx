@@ -19,9 +19,12 @@ export default function Home() {
   const [registrationToken, setRegistrationToken] = useState<string | null>(null);
   useEffect(() => {
     try {
-      setRegistrationToken(localStorage.getItem('registrationToken'));
+      const saved = localStorage.getItem('registrationToken');
+      setRegistrationToken(saved);
+      // Заранее подгружаем страницу регистрации, чтобы переход был мгновенным
+      if (saved) router.prefetch(`/register/${saved}`);
     } catch {}
-  }, []);
+  }, [router]);
 
   const handleLogin = async () => {
     setLoading(true);
