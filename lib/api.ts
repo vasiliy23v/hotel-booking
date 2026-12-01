@@ -257,6 +257,10 @@ export class ApiClient {
     });
   }
 
+  async getHotelRoomCounts() {
+    return this.request<Record<string, { total: number; free: number }>>('/hotels/room-counts');
+  }
+
   async getBookingStats() {
     return this.request<BookingStats>('/bookings/stats');
   }

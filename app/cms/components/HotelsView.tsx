@@ -25,6 +25,7 @@ export default function HotelsView({
   const [hotelToDelete, setHotelToDelete] = useState<Hotel | null>(null);
   const [deleteConfirmName, setDeleteConfirmName] = useState('');
   const [showOrderModal, setShowOrderModal] = useState(false);
+  const [roomCounts, setRoomCounts] = useState<Record<string, { total: number; free: number }>>({});
 
   const loadHotels = async () => {
     try {
@@ -43,6 +44,7 @@ export default function HotelsView({
 
   useEffect(() => {
     loadHotels();
+    api.getHotelRoomCounts().then(setRoomCounts).catch(() => {});
   }, []);
 
   // Синхронизируем viewingHotelId с selectedHotel из сайдбара
@@ -185,6 +187,17 @@ export default function HotelsView({
                     {hotel.address}
                     {hotel.floors ? ` · ${hotel.floors} ${hotel.floors === 1 ? 'этаж' : hotel.floors < 5 ? 'этажа' : 'этажей'}` : ''}
                   </p>
+                  {roomCounts[hotel.id] && roomCounts[hotel.id].total > 0 && (
+                    <span
+                      className={`mt-3 inline-flex items-center rounded-full px-3.5 py-1.5 text-base font-semibold ${
+                        roomCounts[hotel.id].free > 0
+                          ? 'bg-[#e6f2e4] text-[#2f6b2a]'
+                          : 'bg-[#fde9da] text-[#a8431f]'
+                      }`}
+                    >
+                      Свободно сегодня: {roomCounts[hotel.id].free} из {roomCounts[hotel.id].total}
+                    </span>
+                  )}
                 </div>
                 <div className="mt-4 flex items-center gap-3 text-lg font-semibold">
                   <button
