@@ -78,6 +78,7 @@ export function WalkingCat() {
     let modeDur = 0.8;
     let groomAt: number | null = null;
     let wasFollowing = false;
+    let firstWalk = true; // первая прогулка короче, чтобы повадки были видны сразу
     let mouseLocalX: number | null = null;
     let lastMoveAt = 0;
     let pinnedSit = false; // кота нажали, и он сидит, пока его снова не нажмут
@@ -177,8 +178,17 @@ export function WalkingCat() {
       mode = m;
       animT = 0;
       modeT = 0;
-      // сидя, кот с вероятностью 60% однажды умоется
-      groomAt = m === 'sit' && Math.random() < 0.6 ? 2.5 + Math.random() * 3 : null;
+      // присев, кот почти сразу умывается (нажатого даём погладить чуть подольше)
+      groomAt = m === 'sit' ? (pinnedSit ? 3 + Math.random() * 4 : 0.6 + Math.random() * 1.4) : null;
+    };
+
+    // Как долго гуляем до следующей остановки: примерно раз в 20 секунд (12–28 с), каждый раз по-разному
+    const walkDuration = () => {
+      if (firstWalk) {
+        firstWalk = false;
+        return 6 + Math.random() * 5;
+      }
+      return 12 + Math.random() * 16;
     };
 
     const tick = (now: number) => {
@@ -211,7 +221,7 @@ export function WalkingCat() {
         if (wasFollowing) {
           wasFollowing = false;
           modeT = 0;
-          modeDur = mode === 'walk' ? 5 + Math.random() * 5 : 1.5 + Math.random() * 2;
+          modeDur = mode === 'walk' ? walkDuration() : 1.5 + Math.random() * 2;
         }
         if (mode === 'walk') {
           x += dir * speed * dt;
@@ -223,17 +233,17 @@ export function WalkingCat() {
             dir = -1;
           }
           if (modeT > modeDur) {
-            if (Math.random() < 0.45) {
+            if (Math.random() < 0.2) {
               setMode('idle');
               modeDur = 2.5 + Math.random() * 3;
             } else {
               setMode('sit');
-              modeDur = 6 + Math.random() * 5;
+              modeDur = 4 + Math.random() * 3; // страховка: умывание включится раньше
             }
           }
         } else if ((mode === 'idle' || mode === 'sit') && modeT > modeDur && !(mode === 'sit' && groomAt !== null && modeT <= groomAt)) {
           setMode('walk');
-          modeDur = 5 + Math.random() * 6;
+          modeDur = walkDuration();
           dir = Math.random() < (maxX - x) / Math.max(maxX, 1) ? 1 : -1;
         }
       }
@@ -291,7 +301,7 @@ export function WalkingCat() {
       } else {
         pinnedSit = false;
         setMode('walk');
-        modeDur = 5 + Math.random() * 6;
+        modeDur = walkDuration();
         dir = Math.random() < (Math.max(panelW - W - 6, 0) - x) / Math.max(panelW - W - 6, 1) ? 1 : -1;
         ignoreMouseUntil = now + 4000;
       }
