@@ -35,9 +35,12 @@ const SEQS: Partial<Record<Mode, { seq: [number, number][]; total: number }>> = 
 };
 
 /**
- * Котик гуляет по низу панели входа: ходит туда-сюда, останавливается, стоит и моргает, садится,
- * иногда умывается. Если курсор над панелью, подходит к нему; когда курсор долго не двигается,
- * садится рядом. Ничего не перехватывает мышью. При «уменьшении движения» просто стоит.
+ * Котик гуляет по низу панели входа поверх формы: ходит туда-сюда, останавливается, стоит и моргает,
+ * садится, иногда умывается. Если курсор над панелью, подходит к нему; когда курсор долго не двигается,
+ * садится рядом. По нажатию на кота: идёт, значит садится и сидит, пока его снова не нажмут;
+ * сидит, значит встаёт и идёт (курсор он при этом пару секунд не преследует).
+ * Нажимается только сам кот (по непрозрачным пикселям), сквозь прозрачные места клики идут
+ * в форму. При «уменьшении движения» просто стоит.
  * Кадры меняются в одном requestAnimationFrame, DOM обновляется только при смене кадра/режима.
  */
 export function WalkingCat() {
@@ -52,9 +55,11 @@ export function WalkingCat() {
     const panel = layer?.parentElement;
     if (!layer || !cat || !sprite || !panel) return;
 
-    Object.values(SHEETS).forEach((src) => {
+    const imgs = {} as Record<Mode, HTMLImageElement>;
+    (Object.keys(SHEETS) as Mode[]).forEach((m) => {
       const img = new Image();
-      img.src = src;
+      img.src = SHEETS[m];
+      imgs[m] = img;
     });
 
     let H = 98;
@@ -75,6 +80,12 @@ export function WalkingCat() {
     let wasFollowing = false;
     let mouseLocalX: number | null = null;
     let lastMoveAt = 0;
+    let pinnedSit = false; // кота нажали, и он сидит, пока его снова не нажмут
+    let ignoreMouseUntil = 0;
+    let lastClickAt = 0;
+    let swallowClickUntil = 0;
+    let lastClientX: number | null = null;
+    let lastClientY = 0;
     let raf = 0;
     let last = 0;
 
@@ -90,6 +101,44 @@ export function WalkingCat() {
         sprite.style.transform = dir < 0 ? 'scaleX(-1)' : '';
         shownDir = dir;
       }
+    };
+
+    // Попадание по коту: смотрим прозрачность пикселя текущего кадра в листе (холсты создаются по требованию)
+    const ctxCache: Partial<Record<Mode, CanvasRenderingContext2D>> = {};
+    const getCtx = (m: Mode) => {
+      if (ctxCache[m]) return ctxCache[m]!;
+      const img = imgs[m];
+      if (!img.complete || !img.naturalWidth) return null;
+      const c = document.createElement('canvas');
+      c.width = img.naturalWidth;
+      c.height = img.naturalHeight;
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      if (!ctx) return null;
+      ctx.drawImage(img, 0, 0);
+      ctxCache[m] = ctx;
+      return ctx;
+    };
+    const hitTest = (clientX: number, clientY: number) => {
+      if (shownMode === null || shownFrame < 0) return false;
+      const r = cat.getBoundingClientRect();
+      if (clientX < r.left || clientX > r.right || clientY < r.top || clientY > r.bottom) return false;
+      const ctx = getCtx(shownMode);
+      if (!ctx) return false;
+      let lx = (clientX - r.left) / r.width;
+      if (shownDir < 0) lx = 1 - lx;
+      const ly = (clientY - r.top) / r.height;
+      const sx = Math.floor(shownFrame * FW + lx * FW);
+      const sy = Math.floor(ly * FH);
+      for (const [dx, dy] of [[0, 0], [6, 0], [-6, 0], [0, 6], [0, -6]]) {
+        const px = Math.min(Math.max(sx + dx, shownFrame * FW), shownFrame * FW + FW - 1);
+        const py = Math.min(Math.max(sy + dy, 0), FH - 1);
+        if (ctx.getImageData(px, py, 1, 1).data[3] > 60) return true;
+      }
+      return false;
+    };
+    // Кот ловит мышь только над своими непрозрачными пикселями, остальное «проваливается» в форму
+    const refreshHover = () => {
+      cat.style.pointerEvents = lastClientX !== null && hitTest(lastClientX, lastClientY) ? 'auto' : 'none';
     };
 
     const measure = () => {
@@ -121,6 +170,7 @@ export function WalkingCat() {
     }
 
     x = Math.random() * Math.max(panelW - W, 0) * 0.5;
+    cat.style.transformOrigin = '50% 100%';
 
     const setMode = (m: Mode) => {
       if (m === mode) return;
@@ -139,8 +189,11 @@ export function WalkingCat() {
       const baseSpeed = 54 * scale;
       let speed = baseSpeed;
 
-      const target = mouseLocalX === null ? null : Math.max(0, Math.min(maxX, mouseLocalX - W / 2));
-      if (target !== null) {
+      const following = !pinnedSit && now > ignoreMouseUntil;
+      const target = !following || mouseLocalX === null ? null : Math.max(0, Math.min(maxX, mouseLocalX - W / 2));
+      if (pinnedSit) {
+        // нажатый кот сидит на месте; ниже он при случае умоется
+      } else if (target !== null) {
         wasFollowing = true;
         const dx = target - x;
         if (Math.abs(dx) > 22 * scale) {
@@ -190,7 +243,8 @@ export function WalkingCat() {
         setMode('groom');
       } else if (mode === 'groom' && animT >= (SEQS.groom?.total ?? 0)) {
         setMode('sit');
-        groomAt = null;
+        // нажатый кот может умыться ещё раз попозже; обычный встаёт и идёт дальше
+        groomAt = pinnedSit ? 8 + Math.random() * 8 : null;
         modeDur = 1.5 + Math.random() * 2.5;
       }
 
@@ -223,7 +277,37 @@ export function WalkingCat() {
         showFrame(frame);
         shownFrame = frame;
       }
+      if (lastClientX !== null) refreshHover();
       raf = requestAnimationFrame(tick);
+    };
+
+    const onCatClick = () => {
+      const now = performance.now();
+      if (now - lastClickAt < 250) return;
+      lastClickAt = now;
+      if (mode === 'walk') {
+        pinnedSit = true;
+        setMode('sit');
+      } else {
+        pinnedSit = false;
+        setMode('walk');
+        modeDur = 5 + Math.random() * 6;
+        dir = Math.random() < (Math.max(panelW - W - 6, 0) - x) / Math.max(panelW - W - 6, 1) ? 1 : -1;
+        ignoreMouseUntil = now + 4000;
+      }
+      cat.animate([{ scale: '1' }, { scale: '1.08 0.92' }, { scale: '1' }], { duration: 240, easing: 'ease-out' });
+    };
+    // На сенсорных экранах hover нет: определяем попадание по касанию и гасим «настоящий» клик под котом
+    const onPointerDownCapture = (e: PointerEvent) => {
+      if (e.pointerType === 'mouse' || !hitTest(e.clientX, e.clientY)) return;
+      swallowClickUntil = performance.now() + 600;
+      onCatClick();
+    };
+    const onClickCapture = (e: MouseEvent) => {
+      if (performance.now() < swallowClickUntil && hitTest(e.clientX, e.clientY)) {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+      }
     };
 
     const onMove = (e: PointerEvent) => {
@@ -232,14 +316,22 @@ export function WalkingCat() {
       const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
       mouseLocalX = inside ? e.clientX - r.left : null;
       lastMoveAt = performance.now();
+      lastClientX = e.clientX;
+      lastClientY = e.clientY;
+      refreshHover();
     };
     const onLeave = () => {
       mouseLocalX = null;
+      lastClientX = null;
+      cat.style.pointerEvents = 'none';
     };
 
     const ro = new ResizeObserver(() => measure());
     ro.observe(panel);
     window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('pointerdown', onPointerDownCapture, true);
+    window.addEventListener('click', onClickCapture, true);
+    cat.addEventListener('click', onCatClick);
     document.documentElement.addEventListener('mouseleave', onLeave);
     window.addEventListener('blur', onLeave);
     raf = requestAnimationFrame(tick);
@@ -247,14 +339,17 @@ export function WalkingCat() {
       cancelAnimationFrame(raf);
       ro.disconnect();
       window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerdown', onPointerDownCapture, true);
+      window.removeEventListener('click', onClickCapture, true);
+      cat.removeEventListener('click', onCatClick);
       document.documentElement.removeEventListener('mouseleave', onLeave);
       window.removeEventListener('blur', onLeave);
     };
   }, []);
 
   return (
-    <div ref={layerRef} aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-40 overflow-hidden">
-      <div ref={catRef} className="absolute bottom-2 left-0 will-change-transform">
+    <div ref={layerRef} aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-40 select-none overflow-hidden">
+      <div ref={catRef} className="absolute bottom-2 left-0 cursor-pointer will-change-transform" style={{ pointerEvents: 'none' }}>
         <div ref={spriteRef} className="bg-no-repeat" />
       </div>
     </div>
