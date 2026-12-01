@@ -41,6 +41,7 @@ import {
   Send,
 } from "lucide-react";
 import { api } from "@/lib/api";
+import { isRoomOnPlan, getHotelFloors, isRoomCountable } from "@/lib/room-visibility";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type {
@@ -902,7 +903,7 @@ export default function Dashboard() {
   const hotelRooms = rooms.filter((r) => r.hotelId === selectedHotel);
   const currentHotel = hotels.find((h) => h.id === selectedHotel);
   const availableRooms = hotelRooms.filter(
-    (r) => !r.booking && !r.isCommon
+    (r) => !r.booking && !r.isCommon && isRoomOnPlan(r)
   ).length;
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const myBookingsCount = rooms.filter(
@@ -919,7 +920,7 @@ export default function Dashboard() {
   // Свободные комнаты по этажам (для бейджей на вкладках этажей)
   const freeByFloor: Record<string, number> = {};
   for (const r of hotelRooms) {
-    if (r.isCommon) continue;
+    if (r.isCommon || !isRoomOnPlan(r)) continue;
     const free =
       dateFilterEnabled && checkInDate && checkOutDate
         ? roomsAvailability[r.id] !== false
@@ -1395,14 +1396,15 @@ export default function Dashboard() {
                       <div className="grid grid-cols-1 items-stretch gap-8 md:grid-cols-2 xl:grid-cols-3">
                         {hotels.map((hotel) => {
                           const minPrice = getHotelMinPrice(hotel.id);
+                          const hotelFloorList = getHotelFloors(hotel);
                           const hotelRoomsCount = rooms.filter(
-                            (r) => r.hotelId === hotel.id && !r.isCommon
+                            (r) => r.hotelId === hotel.id && isRoomCountable(r, hotelFloorList)
                           ).length;
                           const availableCount = rooms.filter(
                             (r) =>
                               r.hotelId === hotel.id &&
                               !r.booking &&
-                              !r.isCommon
+                              isRoomCountable(r, hotelFloorList)
                           ).length;
 
                           return (

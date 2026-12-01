@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft, Edit, Trash2, Building2, Save, X, LayoutGrid, Calendar } from 'lucide-react';
 import { DatePicker } from '@/components/ui/date-picker';
 import { api } from '@/lib/api';
+import { isRoomOnPlan } from '@/lib/room-visibility';
 import type { Hotel, Room, Stairs, User } from '@/types';
 import FloorPlan from '@/components/FloorPlan';
 import { getNearestFestivalDates } from '@/lib/festival-dates';
@@ -99,7 +100,7 @@ export default function HotelDetailView({ hotelId, onBack, onHotelUpdate }: Hote
 
   const freeByFloor: Record<string, number> = {};
   for (const r of rooms) {
-    if (r.isCommon) continue;
+    if (r.isCommon || !isRoomOnPlan(r)) continue;
     const free = dateFilterEnabled && checkInDate && checkOutDate
       ? datesAvailability[r.id] !== false
       : !r.booking;

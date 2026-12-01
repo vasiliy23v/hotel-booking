@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { getHotelFloors, isRoomCountable } from '@/lib/room-visibility';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,10 +20,11 @@ export async function GET() {
       return NextResponse.json({ festival: null, counts: {} });
     }
 
-    const [rooms, busy] = await Promise.all([
+    const [hotels, allRooms, busy] = await Promise.all([
+      prisma.hotel.findMany({ select: { id: true, floors: true, hasEGFloor: true } }),
       prisma.room.findMany({
         where: { isCommon: false },
-        select: { id: true, hotelId: true },
+        select: { id: true, hotelId: true, floor: true, position: true },
       }),
       // Комната занята на фестиваль, если есть бронь, пересекающаяся с его датами
       prisma.booking.findMany({
@@ -30,6 +32,10 @@ export async function GET() {
         select: { roomId: true },
       }),
     ]);
+
+    // Считаем только комнаты, которые видны на плане (без «удалённых» и без несуществующих этажей)
+    const floorsByHotel = new Map(hotels.map((h) => [h.id, getHotelFloors(h)]));
+    const rooms = allRooms.filter((r) => isRoomCountable(r, floorsByHotel.get(r.hotelId) ?? []));
 
     const busyIds = new Set(busy.map((b) => b.roomId));
     const counts: Record<string, { total: number; free: number }> = {};
