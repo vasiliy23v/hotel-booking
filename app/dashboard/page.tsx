@@ -127,6 +127,7 @@ export default function Dashboard() {
     Record<string, boolean>
   >({});
   const [loadingAvailability, setLoadingAvailability] = useState(false);
+  const [availKey, setAvailKey] = useState('');
   const [allowedDateRanges, setAllowedDateRanges] = useState<Array<{ startDate: string; endDate: string }>>([]);
 
   // Состояние для бронирований
@@ -606,9 +607,11 @@ export default function Dashboard() {
           checkOutDate
         );
         setRoomsAvailability(availability);
+        setAvailKey(`${selectedHotel}|${checkInDate}|${checkOutDate}`);
       } catch (error) {
         console.error("Error checking rooms availability:", error);
         setRoomsAvailability({});
+        setAvailKey(`${selectedHotel}|${checkInDate}|${checkOutDate}`);
       } finally {
         setLoadingAvailability(false);
       }
@@ -905,6 +908,13 @@ export default function Dashboard() {
   const myBookingsCount = rooms.filter(
     (r) => r.booking?.bookedBy === currentUser.name
   ).length;
+
+  // Числа на вкладках показываем только когда данные загружены (без «прыжков»)
+  const filterActive =
+    dateFilterEnabled && !!checkInDate && !!checkOutDate && checkOutDate > checkInDate;
+  const countsReady =
+    !loading &&
+    (!filterActive || availKey === `${selectedHotel}|${checkInDate}|${checkOutDate}`);
 
   // Свободные комнаты по этажам (для бейджей на вкладках этажей)
   const freeByFloor: Record<string, number> = {};
@@ -1225,11 +1235,13 @@ export default function Dashboard() {
                       {floor}
                       <span
                         className={`absolute -right-1.5 -top-2 flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-sm font-bold leading-none text-white shadow ${
-                          (freeByFloor[floor] || 0) > 0 ? "bg-[#2f8a3a]" : "bg-[#b9a79a]"
+                          !countsReady ? "bg-[#d8cabd]" : (freeByFloor[floor] || 0) > 0 ? "bg-[#2f8a3a]" : "bg-[#b9a79a]"
                         }`}
                         title="Свободных комнат на этаже"
                       >
-                        {freeByFloor[floor] || 0}
+                        {countsReady ? (freeByFloor[floor] || 0) : (
+                          <span className="h-3 w-3 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                        )}
                       </span>
                     </button>
                   ))}

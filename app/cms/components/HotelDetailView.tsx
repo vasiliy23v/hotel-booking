@@ -63,7 +63,8 @@ export default function HotelDetailView({ hotelId, onBack, onHotelUpdate }: Hote
         setCheckOutDate((prev) => prev || dates.checkOut);
         setDateFilterEnabled(true);
       })
-      .catch((error) => console.error('Error loading festival dates:', error));
+      .catch((error) => console.error('Error loading festival dates:', error))
+      .finally(() => { if (!cancelled) setFestivalChecked(true); });
     return () => {
       cancelled = true;
     };
@@ -71,6 +72,9 @@ export default function HotelDetailView({ hotelId, onBack, onHotelUpdate }: Hote
 
   // Доступность комнат на выбранные даты (для бейджей на вкладках этажей)
   const [datesAvailability, setDatesAvailability] = useState<Record<string, boolean>>({});
+  const [availKey, setAvailKey] = useState('');
+  const [roomsLoaded, setRoomsLoaded] = useState(false);
+  const [festivalChecked, setFestivalChecked] = useState(false);
   useEffect(() => {
     const ids = rooms.filter((r) => !r.isCommon).map((r) => r.id);
     if (!dateFilterEnabled || !checkInDate || !checkOutDate || ids.length === 0) {
@@ -78,14 +82,20 @@ export default function HotelDetailView({ hotelId, onBack, onHotelUpdate }: Hote
       return;
     }
     let cancelled = false;
+    const key = `${checkInDate}|${checkOutDate}`;
     const t = setTimeout(() => {
       api
         .checkRoomsAvailability(ids, checkInDate, checkOutDate)
-        .then((res) => { if (!cancelled) setDatesAvailability(res); })
-        .catch(() => { if (!cancelled) setDatesAvailability({}); });
+        .then((res) => { if (!cancelled) { setDatesAvailability(res); setAvailKey(key); } })
+        .catch(() => { if (!cancelled) { setDatesAvailability({}); setAvailKey(key); } });
     }, 300);
     return () => { cancelled = true; clearTimeout(t); };
   }, [rooms, dateFilterEnabled, checkInDate, checkOutDate]);
+
+  // Показываем числа только когда всё загружено, чтобы они не «прыгали»
+  const filterActive = dateFilterEnabled && !!checkInDate && !!checkOutDate && rooms.some((r) => !r.isCommon);
+  const countsReady =
+    roomsLoaded && festivalChecked && (!filterActive || availKey === `${checkInDate}|${checkOutDate}`);
 
   const freeByFloor: Record<string, number> = {};
   for (const r of rooms) {
@@ -180,6 +190,8 @@ export default function HotelDetailView({ hotelId, onBack, onHotelUpdate }: Hote
       setStairs(stairsData.filter((s: Stairs) => s.hotelId === hotelId));
     } catch (error) {
       console.error('Error loading rooms and stairs:', error);
+    } finally {
+      setRoomsLoaded(true);
     }
   };
 
@@ -644,11 +656,13 @@ export default function HotelDetailView({ hotelId, onBack, onHotelUpdate }: Hote
                   {floor}
                   <span
                         className={`absolute -right-1.5 -top-2 flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-sm font-bold leading-none text-white shadow ${
-                          (freeByFloor[floor] || 0) > 0 ? "bg-[#2f8a3a]" : "bg-[#b9a79a]"
+                          !countsReady ? "bg-[#d8cabd]" : (freeByFloor[floor] || 0) > 0 ? "bg-[#2f8a3a]" : "bg-[#b9a79a]"
                         }`}
                         title="Свободных комнат на этаже"
                       >
-                        {freeByFloor[floor] || 0}
+                        {countsReady ? (freeByFloor[floor] || 0) : (
+                          <span className="h-3 w-3 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                        )}
                       </span>
                 </button>
               ))}
