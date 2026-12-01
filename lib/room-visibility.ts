@@ -4,6 +4,14 @@
 
 type PositionLike = { x?: number | null; y?: number | null } | null | undefined;
 
+// Prisma отдаёт этаж как enum-ключ (oneOG, twoOG, ...), а в приложении используются '1OG', '2OG', ...
+const FLOOR_ALIASES: Record<string, string> = {
+  oneOG: '1OG', twoOG: '2OG', threeOG: '3OG', fourOG: '4OG', fiveOG: '5OG', sixOG: '6OG',
+};
+export function normalizeFloor(floor: string): string {
+  return FLOOR_ALIASES[floor] ?? floor;
+}
+
 export function isRoomOnPlan(room: { position?: unknown }): boolean {
   const p = room.position as PositionLike;
   if (!p || typeof p.x !== 'number' || typeof p.y !== 'number') return true;
@@ -27,5 +35,5 @@ export function isRoomCountable(
   room: { isCommon?: boolean; position?: unknown; floor: string },
   hotelFloors: string[]
 ): boolean {
-  return !room.isCommon && isRoomOnPlan(room) && hotelFloors.includes(room.floor);
+  return !room.isCommon && isRoomOnPlan(room) && hotelFloors.includes(normalizeFloor(room.floor));
 }
