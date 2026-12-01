@@ -146,6 +146,29 @@ body {
   }
 }
 
+/* Парящие ноты на страницах входа/регистрации */
+@keyframes note-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(calc(var(--r) * -1));
+  }
+  50% {
+    transform: translate3d(var(--dx), var(--dy), 0) rotate(var(--r));
+  }
+}
+
+.note-float {
+  animation-name: note-float;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .note-float {
+    animation: none;
+  }
+}
+
 /* Стили для react-day-picker */
 .rdp {
   --rdp-cell-size: 48px;

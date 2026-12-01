@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import type { ReactNode } from 'react';
 import { serif } from '@/lib/fonts';
+import { FloatingNotes } from '@/components/FloatingNotes';
 
 interface AuthShellProps {
   title: string;
@@ -16,6 +17,7 @@ export function AuthShell({ title, subtitle, children, footer, tabs }: AuthShell
     <div className="min-h-screen bg-[#faf8f5] lg:flex">
       <div className="relative flex min-h-screen w-full flex-col overflow-hidden lg:w-[42%] lg:shrink-0">
         <div className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-[#ffd9c2]/50 blur-3xl" aria-hidden="true" />
+        <FloatingNotes />
 
         <div className="relative h-52 w-full shrink-0 lg:hidden">
           <img src="/login-hero-v2.jpg" alt="" className="h-full w-full object-cover object-[30%_45%]" />

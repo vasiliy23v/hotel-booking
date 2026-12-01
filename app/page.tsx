@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { serif } from '@/lib/fonts';
 import { api } from '@/lib/api';
 import { AuthTabs } from '@/components/AuthTabs';
+import { FloatingNotes } from '@/components/FloatingNotes';
 
 
 export default function Home() {
@@ -91,6 +92,7 @@ export default function Home() {
       <div className="relative flex min-h-screen w-full flex-col overflow-hidden lg:w-[42%] lg:shrink-0">
         {/* Мягкое персиковое свечение */}
         <div className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-[#ffd9c2]/50 blur-3xl" aria-hidden="true" />
+        <FloatingNotes />
 
         {/* Иллюстрация сверху на телефоне */}
         <div className="relative h-52 w-full shrink-0 lg:hidden">
