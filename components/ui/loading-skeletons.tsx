@@ -138,23 +138,63 @@ export function FeedSkeleton({ rows = 5 }: { rows?: number }) {
   );
 }
 
-// Заглушка плана этажа: показываем, пока не пришла реальная доступность комнат на выбранные даты
+// Заглушка плана этажа: повторяет вид настоящего плана (ряды комнат разной ширины, коридор, лестница),
+// показывается, пока не пришла реальная доступность комнат на выбранные даты
+const PLAN_TOP_ROW = [132, 100, 100, 156, 100, 132, 100, 100];
+const PLAN_BOTTOM_ROW = [100, 156, 100, 100, 132, 100, 156, 100];
+
+function RoomSkeleton({ width, delay }: { width: number; delay: number }) {
+  return (
+    <div
+      className="h-24 shrink-0 animate-pulse rounded-lg border border-[#e6d7c7] bg-[#f6eee5] p-2.5 dark:border-white/10 dark:bg-white/5"
+      style={{ width, animationDelay: `${delay}ms` }}
+    >
+      <div className="flex items-center justify-between">
+        <div className={`h-3.5 w-10 rounded ${tone}`} />
+        <div className={`h-4 w-4 rounded-full ${tone}`} />
+      </div>
+      <div className={`mt-3 h-2.5 w-14 rounded ${tone}`} />
+      <div className={`mt-2 h-2.5 w-9 rounded ${tone}`} />
+    </div>
+  );
+}
+
 export function PlanSkeleton() {
   return (
     <div
-      className="relative h-[420px] w-full overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-border dark:bg-card"
+      className="rounded-2xl border border-gray-200 bg-white p-4 dark:border-border dark:bg-card sm:p-6"
       aria-busy="true"
       aria-label="Проверяем свободные комнаты"
     >
-      <div className="grid h-full grid-cols-3 gap-4 p-6 sm:grid-cols-4">
-        {Array.from({ length: 8 }).map((_, i) => (
-          <Skeleton key={i} className={`h-24 w-full rounded-xl ${tone}`} />
-        ))}
+      <div className="mb-4 flex items-center gap-2 text-sm font-medium text-[#6b4a36] dark:text-foreground">
+        <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#d8cabd] border-t-[#6b4a36]" />
+        Проверяем свободные комнаты…
       </div>
-      <div className="absolute inset-0 flex items-end justify-center pb-6">
-        <span className="rounded-full bg-white/90 px-4 py-1.5 text-sm font-medium text-[#6b4a36] shadow dark:bg-card/90">
-          Проверяем свободные комнаты…
-        </span>
+
+      <div className="overflow-hidden">
+        <div className="flex gap-2">
+          {PLAN_TOP_ROW.map((w, i) => (
+            <RoomSkeleton key={i} width={w} delay={i * 90} />
+          ))}
+        </div>
+
+        {/* Коридор со ступенями */}
+        <div className="my-3 flex h-12 items-center gap-3 rounded-lg border border-dashed border-[#e6d7c7] bg-[#fbf7f2] px-3 dark:border-white/10 dark:bg-white/5">
+          <div
+            className="h-8 w-16 shrink-0 animate-pulse rounded-md border border-[#e6d7c7]"
+            style={{
+              backgroundImage:
+                'repeating-linear-gradient(135deg, #efe3d6 0 6px, #f6eee5 6px 12px)',
+            }}
+          />
+          <div className={`h-2.5 w-28 animate-pulse rounded ${tone}`} />
+        </div>
+
+        <div className="flex gap-2">
+          {PLAN_BOTTOM_ROW.map((w, i) => (
+            <RoomSkeleton key={i} width={w} delay={i * 90 + 45} />
+          ))}
+        </div>
       </div>
     </div>
   );
