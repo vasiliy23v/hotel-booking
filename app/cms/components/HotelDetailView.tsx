@@ -69,6 +69,33 @@ export default function HotelDetailView({ hotelId, onBack, onHotelUpdate }: Hote
     };
   }, []);
 
+  // Доступность комнат на выбранные даты (для бейджей на вкладках этажей)
+  const [datesAvailability, setDatesAvailability] = useState<Record<string, boolean>>({});
+  useEffect(() => {
+    const ids = rooms.filter((r) => !r.isCommon).map((r) => r.id);
+    if (!dateFilterEnabled || !checkInDate || !checkOutDate || ids.length === 0) {
+      setDatesAvailability({});
+      return;
+    }
+    let cancelled = false;
+    const t = setTimeout(() => {
+      api
+        .checkRoomsAvailability(ids, checkInDate, checkOutDate)
+        .then((res) => { if (!cancelled) setDatesAvailability(res); })
+        .catch(() => { if (!cancelled) setDatesAvailability({}); });
+    }, 300);
+    return () => { cancelled = true; clearTimeout(t); };
+  }, [rooms, dateFilterEnabled, checkInDate, checkOutDate]);
+
+  const freeByFloor: Record<string, number> = {};
+  for (const r of rooms) {
+    if (r.isCommon) continue;
+    const free = dateFilterEnabled && checkInDate && checkOutDate
+      ? datesAvailability[r.id] !== false
+      : !r.booking;
+    if (free) freeByFloor[r.floor] = (freeByFloor[r.floor] || 0) + 1;
+  }
+
   // Определяем доступные этажи для отеля
   // Показываем ВСЕ этажи на основе hotel.floors и hasEGFloor, даже если на них еще нет комнат
   const getAvailableFloors = useMemo((): ('EG' | '1OG' | '2OG' | '3OG' | '4OG' | '5OG' | '6OG')[] => {
@@ -603,18 +630,26 @@ export default function HotelDetailView({ hotelId, onBack, onHotelUpdate }: Hote
         <div className="space-y-4">
           {/* Выбор этажа */}
           {getAvailableFloors.length > 0 && (
-            <div className="flex gap-2 overflow-x-auto scrollbar-hide">
+            <div className="flex gap-3 overflow-x-auto scrollbar-hide pt-2 pr-2">
               {getAvailableFloors.map((floor) => (
                 <button
                   key={floor}
                   onClick={() => setSelectedFloor(floor)}
-                  className={`px-3 py-2 rounded-lg text-sm font-semibold transition-all whitespace-nowrap ${
+                  className={`relative px-3 py-2 rounded-lg text-sm font-semibold transition-all whitespace-nowrap ${
                     selectedFloor === floor
                       ? 'bg-gray-900 text-white shadow-sm'
                       : 'bg-white dark:bg-card text-gray-700 dark:text-foreground border border-gray-200 dark:border-border hover:bg-gray-50 dark:hover:bg-accent'
                   }`}
                 >
                   {floor}
+                  <span
+                        className={`absolute -right-1.5 -top-2 flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-sm font-bold leading-none text-white shadow ${
+                          (freeByFloor[floor] || 0) > 0 ? "bg-[#2f8a3a]" : "bg-[#b9a79a]"
+                        }`}
+                        title="Свободных комнат на этаже"
+                      >
+                        {freeByFloor[floor] || 0}
+                      </span>
                 </button>
               ))}
             </div>

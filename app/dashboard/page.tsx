@@ -906,6 +906,17 @@ export default function Dashboard() {
     (r) => r.booking?.bookedBy === currentUser.name
   ).length;
 
+  // Свободные комнаты по этажам (для бейджей на вкладках этажей)
+  const freeByFloor: Record<string, number> = {};
+  for (const r of hotelRooms) {
+    if (r.isCommon) continue;
+    const free =
+      dateFilterEnabled && checkInDate && checkOutDate
+        ? roomsAvailability[r.id] !== false
+        : !r.booking;
+    if (free) freeByFloor[r.floor] = (freeByFloor[r.floor] || 0) + 1;
+  }
+
   // Определяем доступные этажи для отеля
   // Показываем ВСЕ этажи на основе hotel.floors и hasEGFloor, даже если на них еще нет комнат
   const getAvailableFloors: (
@@ -1200,18 +1211,26 @@ export default function Dashboard() {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-4 space-y-3">
               {/* Выбор этажа (для обоих режимов) */}
               {currentHotel && getAvailableFloors.length > 0 && (
-                <div className="flex gap-2 overflow-x-auto scrollbar-hide">
+                <div className="flex gap-3 overflow-x-auto scrollbar-hide pt-2 pr-2">
                   {getAvailableFloors.map((floor) => (
                     <button
                       key={floor}
                       onClick={() => setSelectedFloor(floor)}
-                      className={`h-12 min-w-14 shrink-0 whitespace-nowrap rounded-full px-5 text-lg font-semibold transition-colors ${
+                      className={`relative h-12 min-w-14 shrink-0 whitespace-nowrap rounded-full px-5 text-lg font-semibold transition-colors ${
                         selectedFloor === floor
                           ? "bg-[#6b4a36] text-white"
                           : "border border-[#e3d5c6] bg-white text-[#5a3b28] hover:bg-[#f6ede2]"
                       }`}
                     >
                       {floor}
+                      <span
+                        className={`absolute -right-1.5 -top-2 flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-sm font-bold leading-none text-white shadow ${
+                          (freeByFloor[floor] || 0) > 0 ? "bg-[#2f8a3a]" : "bg-[#b9a79a]"
+                        }`}
+                        title="Свободных комнат на этаже"
+                      >
+                        {freeByFloor[floor] || 0}
+                      </span>
                     </button>
                   ))}
                 </div>
