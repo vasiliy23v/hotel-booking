@@ -23,7 +23,7 @@ export function AuthShell({ title, subtitle, children, footer, tabs }: AuthShell
         <WalkingCat />
 
         <div className="relative h-52 w-full shrink-0 lg:hidden">
-          <img src="/login-hero-v3.jpg" alt="" className="h-full w-full object-cover object-[30%_45%]" />
+          <img src="/login-hero-v2.jpg" alt="" className="h-full w-full object-cover object-[30%_45%]" />
           <HeroGlow className="absolute inset-0 h-full w-full object-cover object-[30%_45%]" />
           <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#faf8f5] to-transparent" />
         </div>
@@ -45,7 +45,7 @@ export function AuthShell({ title, subtitle, children, footer, tabs }: AuthShell
 
       <div className="relative hidden lg:block lg:flex-1">
         <img
-          src="/login-hero-v3.jpg"
+          src="/login-hero-v2.jpg"
           alt=""
           className="absolute inset-0 h-full w-full object-cover object-[35%_50%]"
         />
