@@ -1004,11 +1004,17 @@ export default function Dashboard() {
 
   // Вычисляем минимальную цену для каждого отеля
   const getHotelMinPrice = (hotelId: string): number => {
-    const hotelRoomsList = rooms.filter(
-      (r) => r.hotelId === hotelId && !r.isCommon
-    );
-    if (hotelRoomsList.length === 0) return 0;
-    return Math.min(...hotelRoomsList.map((r) => r.price));
+    // Учитываем только видимые комнаты с указанной ценой: комната с ценой 0 («цена не указана»)
+    // иначе обнуляла бы «от € …» у всего отеля
+    const hotel = hotels.find((h) => h.id === hotelId);
+    const floorList = hotel ? getHotelFloors(hotel) : [];
+    const prices = rooms
+      .filter(
+        (r) => r.hotelId === hotelId && isRoomCountable(r, floorList) && Number(r.price) > 0
+      )
+      .map((r) => Number(r.price));
+    if (prices.length === 0) return 0;
+    return Math.min(...prices);
   };
 
   // Обработка сортировки по клику на заголовок
