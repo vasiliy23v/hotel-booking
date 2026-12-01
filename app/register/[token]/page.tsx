@@ -1,5 +1,6 @@
 'use client';
 
+import { AuthCardSkeleton } from '@/components/ui/loading-skeletons';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { AuthShell } from '@/components/AuthShell';
@@ -223,12 +224,7 @@ export default function RegistrationPage() {
 
   if (validating) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#faf8f5]">
-        <div className="text-center">
-          <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-2 border-[#e3d5c6] border-t-[#6b4a36]" />
-          <p className="text-lg text-[#6f625a]">Проверяем приглашение…</p>
-        </div>
-      </div>
+      <AuthCardSkeleton />
     );
   }
 

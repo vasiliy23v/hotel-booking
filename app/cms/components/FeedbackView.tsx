@@ -1,6 +1,7 @@
 'use client';
 /* eslint-disable @next/next/no-img-element */
 
+import { FeedSkeleton } from '@/components/ui/loading-skeletons';
 import { useState, useEffect } from 'react';
 import { MessageSquare, User, Mail, Calendar, Image as ImageIcon, Search, RefreshCw, Eye, X, Filter, Trash2 } from 'lucide-react';
 import { api } from '@/lib/api';
@@ -193,12 +194,7 @@ export default function FeedbackView() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="text-center">
-          <RefreshCw className="w-8 h-8 text-gray-400 animate-spin mx-auto mb-2" />
-          <div className="text-gray-600 dark:text-muted-foreground">Загрузка отзывов...</div>
-        </div>
-      </div>
+      <FeedSkeleton />
     );
   }
 

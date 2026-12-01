@@ -66,3 +66,74 @@ export function DetailSkeleton() {
     </div>
   );
 }
+
+// Скелетон всей CMS: боковое меню + шапка + карточки (пока проверяется вход)
+export function CmsPageSkeleton() {
+  return (
+    <div className="flex min-h-screen bg-[#faf8f5]" aria-busy="true" aria-label="Загрузка">
+      <aside className="hidden w-64 shrink-0 space-y-3 border-r border-[#eadfd3] bg-white p-4 lg:block">
+        <Skeleton className={`mx-auto mb-6 h-14 w-28 ${tone}`} />
+        {Array.from({ length: 5 }).map((_, i) => (
+          <Skeleton key={i} className={`h-11 w-full rounded-xl ${tone}`} />
+        ))}
+      </aside>
+      <div className="flex-1">
+        <div className="border-b border-[#eadfd3] px-6 py-4">
+          <Skeleton className={`h-9 w-40 ${tone}`} />
+        </div>
+        <div className="px-4 py-6 sm:px-6">
+          <HotelCardsSkeleton />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Скелетон страницы бронирования: шаги слева, сводка справа
+export function BookingPageSkeleton() {
+  return (
+    <div className="mx-auto min-h-screen w-full max-w-5xl space-y-6 bg-[#faf8f5] px-4 py-8" aria-busy="true" aria-label="Загрузка">
+      <Skeleton className={`h-8 w-56 ${tone}`} />
+      <div className="grid gap-6 md:grid-cols-[1fr_320px]">
+        <div className="space-y-4">
+          <Skeleton className={`h-12 w-full rounded-full ${tone}`} />
+          <Skeleton className={`h-48 w-full rounded-2xl ${tone}`} />
+          <Skeleton className={`h-32 w-full rounded-2xl ${tone}`} />
+        </div>
+        <Skeleton className={`h-72 w-full rounded-2xl ${tone}`} />
+      </div>
+    </div>
+  );
+}
+
+// Скелетон карточки с формой по центру (вход по приглашению, регистрация, завершение профиля)
+export function AuthCardSkeleton() {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-[#faf8f5] px-6" aria-busy="true" aria-label="Загрузка">
+      <div className="w-full max-w-sm space-y-4">
+        <Skeleton className={`mx-auto h-16 w-40 ${tone}`} />
+        <Skeleton className={`mx-auto h-9 w-3/4 ${tone}`} />
+        <Skeleton className={`mx-auto h-5 w-2/3 ${tone}`} />
+        <Skeleton className={`h-14 w-full rounded-full ${tone}`} />
+        <Skeleton className={`h-14 w-full rounded-full ${tone}`} />
+        <Skeleton className={`h-14 w-full rounded-full ${tone}`} />
+      </div>
+    </div>
+  );
+}
+
+// Скелетон списка карточек отзывов / логов
+export function FeedSkeleton({ rows = 5 }: { rows?: number }) {
+  return (
+    <div className="mx-auto w-full max-w-7xl space-y-3 py-2" aria-busy="true" aria-label="Загрузка">
+      <div className="flex gap-2">
+        <Skeleton className={`h-10 w-28 rounded-full ${tone}`} />
+        <Skeleton className={`h-10 w-28 rounded-full ${tone}`} />
+        <Skeleton className={`h-10 w-28 rounded-full ${tone}`} />
+      </div>
+      {Array.from({ length: rows }).map((_, i) => (
+        <Skeleton key={i} className={`h-20 w-full rounded-2xl ${tone}`} />
+      ))}
+    </div>
+  );
+}

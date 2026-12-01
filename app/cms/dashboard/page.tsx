@@ -1,5 +1,6 @@
 'use client';
 
+import { CmsPageSkeleton } from '@/components/ui/loading-skeletons';
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { BedDouble, Users, CalendarCheck, PartyPopper, MessageSquareText, LogOut } from 'lucide-react';
@@ -92,7 +93,7 @@ export default function CMSDashboard() {
   };
 
   if (!currentUser) {
-    return <div className="min-h-screen flex items-center justify-center">Загрузка...</div>;
+    return <CmsPageSkeleton />;
   }
 
   return (

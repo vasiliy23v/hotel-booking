@@ -1,5 +1,6 @@
 'use client';
 
+import { FeedSkeleton } from '@/components/ui/loading-skeletons';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
@@ -383,12 +384,7 @@ export default function LogsView({ onBack }: { onBack?: () => void }) {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-24">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Загрузка логов...</p>
-        </div>
-      </div>
+      <FeedSkeleton rows={8} />
     );
   }
 

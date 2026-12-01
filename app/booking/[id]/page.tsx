@@ -1,5 +1,6 @@
 'use client';
 
+import { BookingPageSkeleton } from '@/components/ui/loading-skeletons';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { api } from '@/lib/api';
@@ -410,9 +411,7 @@ export default function BookingPage() {
 
   if (loading || !currentUser || !room) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="text-lg text-gray-900">Загрузка...</div>
-      </div>
+      <BookingPageSkeleton />
     );
   }
 

@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
+import { ListSkeleton } from "@/components/ui/loading-skeletons";
 import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { LogoutDialog } from "@/components/LogoutDialog";
@@ -3479,7 +3480,7 @@ function CashMonitoringView({ selectedHotel }: { selectedHotel: string }) {
   }, [selectedHotel]);
 
   if (loading) {
-    return <div className="text-center py-12">Загрузка...</div>;
+    return <ListSkeleton rows={4} />;
   }
 
   if (!cashData) return null;
@@ -3739,7 +3740,7 @@ function InvitesView({ currentUser }: { currentUser: User }) {
   };
 
   if (loading) {
-    return <div className="text-center py-12">Загрузка...</div>;
+    return <ListSkeleton rows={4} />;
   }
 
   return (
@@ -4134,7 +4135,7 @@ function UsersView({
   }, []);
 
   if (loading) {
-    return <div className="text-center py-12">Загрузка...</div>;
+    return <ListSkeleton rows={4} />;
   }
 
   if (selectedUserId) {
@@ -4423,7 +4424,7 @@ function UserDetailView({
   );
 
   if (loading) {
-    return <div className="text-center py-12">Загрузка...</div>;
+    return <ListSkeleton rows={4} />;
   }
 
   if (!user) {
@@ -5022,9 +5023,7 @@ function BookingsView({
         )}
 
         {bookingsLoading ? (
-          <div className="text-center py-12">
-            <div className="text-lg text-gray-900">Загрузка...</div>
-          </div>
+          <ListSkeleton />
         ) : filteredBookings.length === 0 ? (
           <div className="text-center py-12">
             <BookOpen className="w-12 h-12 text-gray-400 mx-auto mb-4" />
