@@ -39,31 +39,31 @@ const NOTES: NoteSpec[] = [
   { shape: 'beamed', x: 30, y: 6, size: 28, depth: 0.45, dur: 12, delay: -10, dx: 8, dy: -10, rot: 7, mobile: false },
 ];
 
+const GLYPHS: Record<Shape, string> = {
+  eighth:
+    '<ellipse cx="8" cy="18" rx="3.4" ry="2.6" transform="rotate(-20 8 18)" stroke="none"/>' +
+    '<path d="M10.9 17.2V4" stroke-width="1.7" stroke-linecap="round" fill="none"/>' +
+    '<path d="M10.9 4c1.3 3.4 6 3.8 6 8.4-.2-2.3-2.2-3.4-6-3.8z" stroke="none"/>',
+  quarter:
+    '<ellipse cx="9" cy="18.5" rx="3.6" ry="2.7" transform="rotate(-20 9 18.5)" stroke="none"/>' +
+    '<path d="M12.2 17.5V3.5" stroke-width="1.7" stroke-linecap="round" fill="none"/>',
+  beamed:
+    '<ellipse cx="6.5" cy="18.5" rx="3.2" ry="2.5" transform="rotate(-20 6.5 18.5)" stroke="none"/>' +
+    '<ellipse cx="16.5" cy="16.5" rx="3.2" ry="2.5" transform="rotate(-20 16.5 16.5)" stroke="none"/>' +
+    '<path d="M9.3 17.6V6.2M19.3 15.6V4" stroke-width="1.6" stroke-linecap="round" fill="none"/>' +
+    '<path d="M9.3 6.2 19.3 4v3.4l-10 2.2z" stroke="none"/>',
+};
+const SHAPES: Shape[] = ['eighth', 'quarter', 'beamed'];
+
 function NoteGlyph({ shape }: { shape: Shape }) {
   return (
-    <svg viewBox="0 0 24 24" className="h-full w-full" fill="currentColor" stroke="currentColor">
-      {shape === 'eighth' && (
-        <>
-          <ellipse cx="8" cy="18" rx="3.4" ry="2.6" transform="rotate(-20 8 18)" stroke="none" />
-          <path d="M10.9 17.2V4" strokeWidth="1.7" strokeLinecap="round" fill="none" />
-          <path d="M10.9 4c1.3 3.4 6 3.8 6 8.4-.2-2.3-2.2-3.4-6-3.8z" stroke="none" />
-        </>
-      )}
-      {shape === 'quarter' && (
-        <>
-          <ellipse cx="9" cy="18.5" rx="3.6" ry="2.7" transform="rotate(-20 9 18.5)" stroke="none" />
-          <path d="M12.2 17.5V3.5" strokeWidth="1.7" strokeLinecap="round" fill="none" />
-        </>
-      )}
-      {shape === 'beamed' && (
-        <>
-          <ellipse cx="6.5" cy="18.5" rx="3.2" ry="2.5" transform="rotate(-20 6.5 18.5)" stroke="none" />
-          <ellipse cx="16.5" cy="16.5" rx="3.2" ry="2.5" transform="rotate(-20 16.5 16.5)" stroke="none" />
-          <path d="M9.3 17.6V6.2M19.3 15.6V4" strokeWidth="1.6" strokeLinecap="round" fill="none" />
-          <path d="M9.3 6.2 19.3 4v3.4l-10 2.2z" stroke="none" />
-        </>
-      )}
-    </svg>
+    <svg
+      viewBox="0 0 24 24"
+      className="h-full w-full"
+      fill="currentColor"
+      stroke="currentColor"
+      dangerouslySetInnerHTML={{ __html: GLYPHS[shape] }}
+    />
   );
 }
 
@@ -156,6 +156,67 @@ export function FloatingNotes() {
       document.documentElement.removeEventListener('mouseleave', onLeave);
       window.removeEventListener('blur', onLeave);
       if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  // Ноты вылетают из поля при вводе текста и из кнопки при отправке формы
+  useEffect(() => {
+    const root = rootRef.current;
+    const panel = root?.parentElement;
+    if (!root || !panel) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const MAX_ALIVE = 18;
+    const spawn = (clientX: number, clientY: number, spreadX: number, rise: number, delayMs = 0) => {
+      if (root.querySelectorAll('.note-rise').length >= MAX_ALIVE) return;
+      const rect = root.getBoundingClientRect();
+      const size = 18 + Math.random() * 12;
+      const shape = SHAPES[Math.floor(Math.random() * SHAPES.length)];
+      const el = document.createElement('div');
+      el.className = 'note-rise';
+      el.style.left = `${clientX - rect.left}px`;
+      el.style.top = `${clientY - rect.top}px`;
+      el.style.width = el.style.height = `${size}px`;
+      el.style.margin = `${-size / 2}px 0 0 ${-size / 2}px`;
+      el.style.color = Math.random() < 0.3 ? '#c98b4a' : '#6b4a36';
+      el.style.setProperty('--tx', `${(Math.random() - 0.5) * 2 * spreadX}px`);
+      el.style.setProperty('--ty', `${-(rise * (0.6 + Math.random() * 0.6))}px`);
+      el.style.setProperty('--r', `${(Math.random() - 0.5) * 50}deg`);
+      if (delayMs) el.style.animationDelay = `${delayMs}ms`;
+      el.innerHTML = `<svg viewBox="0 0 24 24" width="100%" height="100%" fill="currentColor" stroke="currentColor">${GLYPHS[shape]}</svg>`;
+      el.addEventListener('animationend', () => el.remove(), { once: true });
+      root.appendChild(el);
+    };
+
+    let lastTyped = 0;
+    const onInput = (e: Event) => {
+      const t = e.target;
+      if (!(t instanceof HTMLInputElement) || !panel.contains(t)) return;
+      const now = performance.now();
+      if (now - lastTyped < 140) return;
+      lastTyped = now;
+      const r = t.getBoundingClientRect();
+      // Примерное положение курсора в строке: растёт с длиной текста
+      const caretX = r.left + 24 + Math.min(t.value.length * 10, Math.max(r.width - 90, 0));
+      spawn(caretX, r.top + r.height * 0.3, 26, 130);
+    };
+
+    const onSubmit = (e: Event) => {
+      const form = e.target;
+      if (!(form instanceof HTMLFormElement) || !panel.contains(form)) return;
+      const submitter = (e as SubmitEvent).submitter ?? form.querySelector('button[type="submit"]');
+      if (!submitter) return;
+      const r = submitter.getBoundingClientRect();
+      for (let i = 0; i < 8; i++) {
+        spawn(r.left + r.width * (0.2 + 0.6 * Math.random()), r.top + r.height * 0.3, 150, 190, i * 40);
+      }
+    };
+
+    document.addEventListener('input', onInput, true);
+    document.addEventListener('submit', onSubmit, true);
+    return () => {
+      document.removeEventListener('input', onInput, true);
+      document.removeEventListener('submit', onSubmit, true);
     };
   }, []);
 

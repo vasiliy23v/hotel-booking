@@ -7,6 +7,7 @@ import { serif } from '@/lib/fonts';
 import { api } from '@/lib/api';
 import { AuthTabs } from '@/components/AuthTabs';
 import { FloatingNotes } from '@/components/FloatingNotes';
+import { HeroGlow } from '@/components/HeroGlow';
 
 
 export default function Home() {
@@ -97,12 +98,13 @@ export default function Home() {
         {/* Иллюстрация сверху на телефоне */}
         <div className="relative h-52 w-full shrink-0 lg:hidden">
           <img src="/login-hero-v2.jpg" alt="" className="h-full w-full object-cover object-[30%_45%]" />
+          <HeroGlow className="absolute inset-0 h-full w-full object-cover object-[30%_45%]" />
           <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#faf8f5] to-transparent" />
         </div>
 
         {/* Форма входа */}
         <div className="relative flex w-full flex-1 items-center justify-center px-6 pb-12 pt-6 lg:px-14 lg:py-12">
-          <div className="w-full max-w-sm">
+          <div className="auth-stagger w-full max-w-sm">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/brand-hotel-v2.png"
@@ -215,6 +217,7 @@ export default function Home() {
           alt=""
           className="absolute inset-0 h-full w-full object-cover object-[35%_50%]"
         />
+        <HeroGlow className="absolute inset-0 h-full w-full object-cover object-[35%_50%]" />
         {/* Плавный переход от формы к иллюстрации */}
         <div className="absolute inset-y-0 left-0 w-40 bg-gradient-to-r from-[#faf8f5] to-transparent" />
         {/* Тёплая подпись */}

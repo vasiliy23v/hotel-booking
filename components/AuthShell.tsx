@@ -2,6 +2,7 @@
 import type { ReactNode } from 'react';
 import { serif } from '@/lib/fonts';
 import { FloatingNotes } from '@/components/FloatingNotes';
+import { HeroGlow } from '@/components/HeroGlow';
 
 interface AuthShellProps {
   title: string;
@@ -21,11 +22,12 @@ export function AuthShell({ title, subtitle, children, footer, tabs }: AuthShell
 
         <div className="relative h-52 w-full shrink-0 lg:hidden">
           <img src="/login-hero-v2.jpg" alt="" className="h-full w-full object-cover object-[30%_45%]" />
+          <HeroGlow className="absolute inset-0 h-full w-full object-cover object-[30%_45%]" />
           <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#faf8f5] to-transparent" />
         </div>
 
         <div className="relative flex w-full flex-1 items-center justify-center px-6 pb-12 pt-6 lg:px-14 lg:py-12">
-          <div className="w-full max-w-sm">
+          <div className="auth-stagger w-full max-w-sm">
             <img src="/brand-hotel-v2.png" alt="Hotel Drei Bären" className="mx-auto mb-4 hidden w-40 lg:block" />
             {tabs}
             <h1 className={`${serif.className} text-center text-4xl font-semibold tracking-tight text-[#2a1d15]`}>
@@ -45,6 +47,7 @@ export function AuthShell({ title, subtitle, children, footer, tabs }: AuthShell
           alt=""
           className="absolute inset-0 h-full w-full object-cover object-[35%_50%]"
         />
+        <HeroGlow className="absolute inset-0 h-full w-full object-cover object-[35%_50%]" />
         <div className="absolute inset-y-0 left-0 w-40 bg-gradient-to-r from-[#faf8f5] to-transparent" />
         <div className="absolute bottom-10 left-16 max-w-sm rounded-3xl bg-white/55 px-7 py-5 backdrop-blur-md">
           <p className={`${serif.className} text-2xl font-semibold leading-snug text-[#3a281d]`}>

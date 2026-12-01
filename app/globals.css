@@ -169,6 +169,111 @@ body {
   }
 }
 
+/* Ноты, вылетающие из поля ввода / кнопки */
+@keyframes note-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.6) rotate(0deg);
+  }
+  15% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--tx), var(--ty), 0) scale(1.1) rotate(var(--r));
+  }
+}
+
+.note-rise {
+  position: absolute;
+  pointer-events: none;
+  animation: note-rise 1.6s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+/* Плавное поочерёдное появление формы входа/регистрации */
+@keyframes auth-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.auth-stagger > *,
+.auth-stagger form > * {
+  animation: auth-rise 0.6s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+.auth-stagger > :nth-child(1) { animation-delay: 0ms; }
+.auth-stagger > :nth-child(2) { animation-delay: 70ms; }
+.auth-stagger > :nth-child(3) { animation-delay: 140ms; }
+.auth-stagger > :nth-child(4) { animation-delay: 210ms; }
+.auth-stagger > :nth-child(5) { animation-delay: 280ms; }
+.auth-stagger > :nth-child(6) { animation-delay: 420ms; }
+.auth-stagger form > :nth-child(1) { animation-delay: 280ms; }
+.auth-stagger form > :nth-child(2) { animation-delay: 340ms; }
+.auth-stagger form > :nth-child(3) { animation-delay: 400ms; }
+.auth-stagger form > :nth-child(4) { animation-delay: 460ms; }
+.auth-stagger form > :nth-child(5) { animation-delay: 520ms; }
+
+/* Ползунок переключателя «Войти / Регистрация»: въезжает со стороны прежней вкладки */
+@keyframes tab-pill-from-left {
+  from { transform: translateX(calc(-100% - 4px)); }
+  to { transform: translateX(0); }
+}
+@keyframes tab-pill-from-right {
+  from { transform: translateX(calc(100% + 4px)); }
+  to { transform: translateX(0); }
+}
+.tab-pill {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  width: calc(50% - 6px);
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+}
+.tab-pill--login {
+  left: 4px;
+  animation: tab-pill-from-right 0.42s cubic-bezier(0.3, 0.8, 0.3, 1) both;
+}
+.tab-pill--register {
+  left: calc(50% + 2px);
+  animation: tab-pill-from-left 0.42s cubic-bezier(0.3, 0.8, 0.3, 1) both;
+}
+
+/* Мягкое «свечение окон»: слой с зажжёнными окнами плавно проступает поверх фото */
+@keyframes hero-glow {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.92;
+  }
+}
+.hero-glow {
+  opacity: 0;
+  animation: hero-glow 7s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .note-rise,
+  .auth-stagger > *,
+  .auth-stagger form > *,
+  .tab-pill--login,
+  .tab-pill--register {
+    animation: none;
+  }
+  .hero-glow {
+    animation: none;
+    opacity: 0.5;
+  }
+}
+
 /* Стили для react-day-picker */
 .rdp {
   --rdp-cell-size: 48px;
