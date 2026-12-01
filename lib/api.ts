@@ -258,7 +258,7 @@ export class ApiClient {
   }
 
   async getHotelRoomCounts() {
-    return this.request<Record<string, { total: number; free: number }>>('/hotels/room-counts');
+    return this.request<{ festival: { name: string | null; startDate: string; endDate: string } | null; counts: Record<string, { total: number; free: number }> }>('/hotels/room-counts');
   }
 
   async getBookingStats() {

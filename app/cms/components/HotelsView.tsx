@@ -26,6 +26,7 @@ export default function HotelsView({
   const [deleteConfirmName, setDeleteConfirmName] = useState('');
   const [showOrderModal, setShowOrderModal] = useState(false);
   const [roomCounts, setRoomCounts] = useState<Record<string, { total: number; free: number }>>({});
+  const [festivalHint, setFestivalHint] = useState('');
 
   const loadHotels = async () => {
     try {
@@ -44,7 +45,13 @@ export default function HotelsView({
 
   useEffect(() => {
     loadHotels();
-    api.getHotelRoomCounts().then(setRoomCounts).catch(() => {});
+    api.getHotelRoomCounts().then((res) => {
+      setRoomCounts(res.counts);
+      if (res.festival) {
+        const fmt = (d: string) => d.split('-').reverse().join('.');
+        setFestivalHint(`${res.festival.name ? res.festival.name + ': ' : ''}${fmt(res.festival.startDate)} – ${fmt(res.festival.endDate)}`);
+      }
+    }).catch(() => {});
   }, []);
 
   // Синхронизируем viewingHotelId с selectedHotel из сайдбара
@@ -189,13 +196,14 @@ export default function HotelsView({
                   </p>
                   {roomCounts[hotel.id] && roomCounts[hotel.id].total > 0 && (
                     <span
+                      title={festivalHint}
                       className={`mt-3 inline-flex items-center rounded-full px-3.5 py-1.5 text-base font-semibold ${
                         roomCounts[hotel.id].free > 0
                           ? 'bg-[#e6f2e4] text-[#2f6b2a]'
                           : 'bg-[#fde9da] text-[#a8431f]'
                       }`}
                     >
-                      Свободно сегодня: {roomCounts[hotel.id].free} из {roomCounts[hotel.id].total}
+                      Свободно комнат: {roomCounts[hotel.id].free} из {roomCounts[hotel.id].total}
                     </span>
                   )}
                 </div>

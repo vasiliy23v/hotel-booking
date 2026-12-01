@@ -3,21 +3,30 @@ import { prisma } from '@/lib/prisma';
 
 export const dynamic = 'force-dynamic';
 
-// GET /api/hotels/room-counts — сколько комнат в каждом отеле и сколько из них свободно сегодня
+// GET /api/hotels/room-counts — сколько комнат в каждом отеле и сколько из них свободно
+// на время ближайшего (или идущего сейчас) фестиваля
 export async function GET() {
   try {
     const today = new Date();
     today.setUTCHours(0, 0, 0, 0);
-    const tomorrow = new Date(today.getTime() + 24 * 60 * 60 * 1000);
+
+    const festival = await prisma.bookingDateRange.findFirst({
+      where: { isActive: true, endDate: { gte: today } },
+      orderBy: { startDate: 'asc' },
+    });
+
+    if (!festival) {
+      return NextResponse.json({ festival: null, counts: {} });
+    }
 
     const [rooms, busy] = await Promise.all([
       prisma.room.findMany({
         where: { isCommon: false },
         select: { id: true, hotelId: true },
       }),
-      // Комната занята сегодня, если заезд раньше завтра и выезд позже сегодня
+      // Комната занята на фестиваль, если есть бронь, пересекающаяся с его датами
       prisma.booking.findMany({
-        where: { checkIn: { lt: tomorrow }, checkOut: { gt: today } },
+        where: { checkIn: { lte: festival.endDate }, checkOut: { gt: festival.startDate } },
         select: { roomId: true },
       }),
     ]);
@@ -30,7 +39,14 @@ export async function GET() {
       if (!busyIds.has(room.id)) c.free += 1;
     }
 
-    return NextResponse.json(counts);
+    return NextResponse.json({
+      festival: {
+        name: festival.name,
+        startDate: festival.startDate.toISOString().slice(0, 10),
+        endDate: festival.endDate.toISOString().slice(0, 10),
+      },
+      counts,
+    });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : 'Internal server error';
     return NextResponse.json({ error: message }, { status: 500 });
