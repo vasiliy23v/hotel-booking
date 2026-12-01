@@ -1,6 +1,7 @@
 'use client';
 /* eslint-disable @next/next/no-img-element */
 
+import { DetailSkeleton } from '@/components/ui/loading-skeletons';
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Edit, Trash2, Building2, Save, X, LayoutGrid, Calendar } from 'lucide-react';
@@ -427,9 +428,7 @@ export default function HotelDetailView({ hotelId, onBack, onHotelUpdate }: Hote
 
   if (loading) {
     return (
-      <div className="text-center py-12">
-        <div className="text-lg text-gray-900 dark:text-foreground">Загрузка...</div>
-      </div>
+      <DetailSkeleton />
     );
   }
 

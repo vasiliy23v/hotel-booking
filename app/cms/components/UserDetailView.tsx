@@ -1,5 +1,6 @@
 'use client';
 
+import { DetailSkeleton } from '@/components/ui/loading-skeletons';
 import { useState, useEffect } from 'react';
 import { ArrowLeft, Mail, Phone, Calendar, KeyRound, Plus, RefreshCw, Copy, CheckCircle, X, AlertCircle, Clock, Edit, Trash2, Save } from 'lucide-react';
 import { api } from '@/lib/api';
@@ -261,7 +262,7 @@ export default function UserDetailView({
   const activeInvite = invites.find(inv => !inv.used && new Date(inv.expiresAt) > new Date());
 
   if (loading) {
-    return <div className="text-center py-12 text-gray-900 dark:text-foreground">Загрузка...</div>;
+    return <DetailSkeleton />;
   }
 
   if (!user) {

@@ -1,6 +1,7 @@
 'use client';
 /* eslint-disable @next/next/no-img-element */
 
+import { HotelCardsSkeleton } from '@/components/ui/loading-skeletons';
 import { useState, useEffect } from 'react';
 import { Plus, Building2, Settings } from 'lucide-react';
 import { api } from '@/lib/api';
@@ -123,7 +124,7 @@ export default function HotelsView({
   };
 
   if (loading) {
-    return <div className="text-center py-12">Загрузка...</div>;
+    return <HotelCardsSkeleton />;
   }
 
   // Если выбран отель для просмотра, показываем детальную страницу

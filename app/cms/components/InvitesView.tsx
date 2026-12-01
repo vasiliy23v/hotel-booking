@@ -1,5 +1,6 @@
 'use client';
 
+import { ListSkeleton } from '@/components/ui/loading-skeletons';
 import React, { useState, useEffect } from 'react';
 import { Mail, Plus, X, Copy, RefreshCw, CheckCircle, AlertCircle, Clock, Eye, EyeOff } from 'lucide-react';
 import { api } from '@/lib/api';
@@ -131,7 +132,7 @@ export default function InvitesView({ currentUser }: { currentUser: User }) {
   };
 
   if (loading) {
-    return <div className="text-center py-12">Загрузка...</div>;
+    return <ListSkeleton rows={4} />;
   }
 
   return (

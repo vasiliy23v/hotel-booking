@@ -1,5 +1,6 @@
 'use client';
 
+import { ListSkeleton } from '@/components/ui/loading-skeletons';
 import { useState, useEffect } from 'react';
 import { Plus, Edit, Trash2, X, Save } from 'lucide-react';
 import { api } from '@/lib/api';
@@ -144,7 +145,7 @@ export default function BookingDateRangesView() {
         </div>
 
         {loading ? (
-          <div className="py-12 text-center text-lg text-[#8a7566]">Загрузка...</div>
+          <ListSkeleton rows={3} />
         ) : ranges.length === 0 ? (
           <div className="py-12 text-center">
             <p className="text-lg text-[#8a7566]">Фестивалей пока нет</p>

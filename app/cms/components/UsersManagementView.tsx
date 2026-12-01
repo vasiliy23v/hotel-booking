@@ -1,5 +1,6 @@
 'use client';
 
+import { ListSkeleton } from '@/components/ui/loading-skeletons';
 import React, { useState, useEffect, useCallback } from 'react';
 import { Users, Plus, X, Copy, CheckCircle, AlertCircle, ArrowRight, KeyRound, Mail, Trash2, Key, RefreshCw } from 'lucide-react';
 import { api } from '@/lib/api';
@@ -382,7 +383,7 @@ export default function UsersManagementView({
   };
 
   if (loading) {
-    return <div className="text-center py-12">Загрузка...</div>;
+    return <ListSkeleton />;
   }
 
   if (selectedUserId) {

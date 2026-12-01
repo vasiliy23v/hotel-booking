@@ -1,6 +1,7 @@
 'use client';
 /* eslint-disable @next/next/no-img-element */
 
+import { ListSkeleton } from '@/components/ui/loading-skeletons';
 import { useState, useEffect, useMemo, useCallback, ReactElement } from 'react';
 import { BookOpen, Filter, X, ArrowUpDown, ArrowUp, ArrowDown, Euro, Calendar, User as UserIcon, Phone, Mail, MapPin, Bed, FileText, Search, Edit, MoreVertical, Trash2, AlertTriangle, Printer, History, ChevronDown, Check, FilterX, Info } from 'lucide-react';
 import { api } from '@/lib/api';
@@ -1266,9 +1267,7 @@ export default function BookingsView({ onModalStateChange }: { onModalStateChang
         )}
 
         {loading ? (
-          <div className="text-center py-12">
-            <div className="text-lg text-gray-900 dark:text-foreground">Загрузка...</div>
-          </div>
+          <ListSkeleton />
         ) : filteredBookings.length === 0 ? (
           <div className="text-center py-12">
             <BookOpen className="w-12 h-12 text-gray-400 mx-auto mb-4" />

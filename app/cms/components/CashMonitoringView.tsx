@@ -1,5 +1,6 @@
 'use client';
 
+import { ListSkeleton } from '@/components/ui/loading-skeletons';
 import { useState, useEffect } from 'react';
 import { DollarSign, Calendar } from 'lucide-react';
 import { api } from '@/lib/api';
@@ -31,7 +32,7 @@ export default function CashMonitoringView({
   }, [selectedHotel]);
 
   if (loading) {
-    return <div className="text-center py-12">Загрузка...</div>;
+    return <ListSkeleton rows={4} />;
   }
 
   if (!cashData) return null;
