@@ -42,6 +42,7 @@ import {
   Send,
 } from "lucide-react";
 import { api } from "@/lib/api";
+import { getNearestFestivalDates } from "@/lib/festival-dates";
 import { isRoomOnPlan, getHotelFloors, isRoomCountable } from "@/lib/room-visibility";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -268,6 +269,23 @@ export default function Dashboard() {
           endDate: r.endDate instanceof Date ? r.endDate.toISOString().split('T')[0] : r.endDate,
         }));
         setAllowedDateRanges(dateRanges);
+
+        // Если сохранённые даты уже прошли (или не выбраны) — подставляем даты ближайшего фестиваля,
+        // как в админ-панели, чтобы число свободных комнат совпадало
+        const now = new Date();
+        const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        const savedOut = localStorage.getItem('dashboard_checkOutDate');
+        if (!savedOut || savedOut < todayStr) {
+          const nearest = getNearestFestivalDates(ranges);
+          if (nearest) {
+            setCheckInDate(nearest.checkIn);
+            setCheckOutDate(nearest.checkOut);
+            setDateFilterEnabled(true);
+            localStorage.setItem('dashboard_checkInDate', nearest.checkIn);
+            localStorage.setItem('dashboard_checkOutDate', nearest.checkOut);
+            localStorage.setItem('dashboard_dateFilterEnabled', 'true');
+          }
+        }
       } catch (error) {
         console.error('Error loading date ranges:', error);
         setAllowedDateRanges([]);
