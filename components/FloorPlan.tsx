@@ -173,6 +173,7 @@ export default function FloorPlan({
   const checkInDate = externalCheckInDate !== undefined ? externalCheckInDate : internalCheckInDate;
   const checkOutDate = externalCheckOutDate !== undefined ? externalCheckOutDate : internalCheckOutDate;
   const [internalRoomsAvailability, setRoomsAvailability] = useState<Record<string, boolean>>({});
+  const lastDatesKeyRef = useRef('');
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [internalLoadingAvailability, setLoadingAvailability] = useState(false);
   const roomsAvailabilityState = roomsAvailability !== undefined ? roomsAvailability : internalRoomsAvailability;
@@ -405,6 +406,13 @@ export default function FloorPlan({
       setRoomsAvailability({});
       setLoadingAvailability(false);
       return;
+    }
+
+    // Даты сменились — старые цвета комнат больше не актуальны, показываем «загрузку» (жёлтый), а не прошлый результат
+    const datesKey = `${checkInDate}|${checkOutDate}`;
+    if (lastDatesKeyRef.current !== datesKey) {
+      lastDatesKeyRef.current = datesKey;
+      setRoomsAvailability({});
     }
 
     const checkAvailability = async () => {

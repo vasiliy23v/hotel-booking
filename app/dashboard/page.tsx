@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
-import { ListSkeleton } from "@/components/ui/loading-skeletons";
+import { ListSkeleton, PlanSkeleton } from "@/components/ui/loading-skeletons";
 import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { LogoutDialog } from "@/components/LogoutDialog";
@@ -180,6 +180,7 @@ export default function Dashboard() {
 
   // Ref для отслеживания предыдущего значения выбранного отеля
   const prevSelectedHotelRef = useRef<string | null>(null);
+  const lastAvailKeyRef = useRef('');
 
   // Автоматически выбираем первый доступный этаж при изменении отеля
   useEffect(() => {
@@ -611,6 +612,16 @@ export default function Dashboard() {
       return;
     }
 
+    const availKeyNow = `${selectedHotel}|${checkInDate}|${checkOutDate}`;
+    // Даты или отель сменились — старые данные о доступности больше не актуальны:
+    // сбрасываем их сразу, чтобы план и счётчики не показывали прошлый результат
+    if (lastAvailKeyRef.current !== availKeyNow) {
+      lastAvailKeyRef.current = availKeyNow;
+      setRoomsAvailability({});
+    }
+
+    let cancelled = false;
+
     const checkAvailability = async () => {
       const hotelRoomsList = rooms.filter((r) => r.hotelId === selectedHotel);
       const nonCommonRooms = hotelRoomsList.filter((r) => !r.isCommon);
@@ -628,14 +639,17 @@ export default function Dashboard() {
           checkInDate,
           checkOutDate
         );
+        if (cancelled) return; // пришёл ответ на уже устаревший запрос
         setRoomsAvailability(availability);
-        setAvailKey(`${selectedHotel}|${checkInDate}|${checkOutDate}`);
+        setAvailKey(availKeyNow);
       } catch (error) {
         console.error("Error checking rooms availability:", error);
+        if (cancelled) return;
         setRoomsAvailability({});
-        setAvailKey(`${selectedHotel}|${checkInDate}|${checkOutDate}`);
+        // Ошибку помечаем отдельно, чтобы не выдавать «все комнаты свободны» за результат
+        setAvailKey(`ERR|${availKeyNow}`);
       } finally {
-        setLoadingAvailability(false);
+        if (!cancelled) setLoadingAvailability(false);
       }
     };
 
@@ -644,7 +658,10 @@ export default function Dashboard() {
       checkAvailability();
     }, 300);
 
-    return () => clearTimeout(timeoutId);
+    return () => {
+      cancelled = true;
+      clearTimeout(timeoutId);
+    };
   }, [dateFilterEnabled, checkInDate, checkOutDate, rooms, selectedHotel]);
 
   // Свободные комнаты по каждому отелю на те же даты, что и на плане (иначе число на карточке не сходится с бейджами этажей)
@@ -948,6 +965,7 @@ export default function Dashboard() {
   // Числа на вкладках показываем только когда данные загружены (без «прыжков»)
   const filterActive =
     dateFilterEnabled && !!checkInDate && !!checkOutDate && checkOutDate > checkInDate;
+  const countsFailed = filterActive && availKey === `ERR|${selectedHotel}|${checkInDate}|${checkOutDate}`;
   const countsReady =
     !loading &&
     (!filterActive || availKey === `${selectedHotel}|${checkInDate}|${checkOutDate}`);
@@ -1281,7 +1299,7 @@ export default function Dashboard() {
                         }`}
                         title="Свободных комнат на этаже"
                       >
-                        {countsReady ? (freeByFloor[floor] || 0) : (
+                        {countsReady ? (freeByFloor[floor] || 0) : countsFailed ? "–" : (
                           <span className="h-3 w-3 animate-spin rounded-full border-2 border-white border-t-transparent" />
                         )}
                       </span>
@@ -1526,6 +1544,9 @@ export default function Dashboard() {
             <div className="space-y-6">
               {/* План этажа */}
               <div>
+                {filterActive && !countsReady && !countsFailed ? (
+                  <PlanSkeleton />
+                ) : (
                 <FloorPlan
                   rooms={floorRooms}
                   floor={selectedFloor}
@@ -1560,6 +1581,7 @@ export default function Dashboard() {
                   loadingAvailability={loadingAvailability}
                   roomsAvailability={roomsAvailability}
                 />
+                )}
               </div>
 
               {/* Список комнат с фильтрами - только для менеджеров и разработчиков */}
@@ -1701,7 +1723,9 @@ export default function Dashboard() {
 
                   {/* Список комнат */}
                   <div className="space-y-2">
-                    {filteredAndSortedRooms.filter(
+                    {filterActive && !countsReady && !countsFailed ? (
+                      <ListSkeleton rows={4} />
+                    ) : filteredAndSortedRooms.filter(
                       (r) => r.floor === selectedFloor
                     ).length === 0 ? (
                       <div className="text-center py-8 text-gray-500 text-sm">

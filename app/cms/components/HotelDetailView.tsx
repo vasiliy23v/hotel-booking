@@ -89,13 +89,14 @@ export default function HotelDetailView({ hotelId, onBack, onHotelUpdate }: Hote
       api
         .checkRoomsAvailability(ids, checkInDate, checkOutDate)
         .then((res) => { if (!cancelled) { setDatesAvailability(res); setAvailKey(key); } })
-        .catch(() => { if (!cancelled) { setDatesAvailability({}); setAvailKey(key); } });
+        .catch(() => { if (!cancelled) { setDatesAvailability({}); setAvailKey(`ERR|${key}`); } });
     }, 300);
     return () => { cancelled = true; clearTimeout(t); };
   }, [rooms, dateFilterEnabled, checkInDate, checkOutDate]);
 
   // Показываем числа только когда всё загружено, чтобы они не «прыгали»
   const filterActive = dateFilterEnabled && !!checkInDate && !!checkOutDate && rooms.some((r) => !r.isCommon);
+  const countsFailed = filterActive && availKey === `ERR|${checkInDate}|${checkOutDate}`;
   const countsReady =
     roomsLoaded && festivalChecked && (!filterActive || availKey === `${checkInDate}|${checkOutDate}`);
 
@@ -660,7 +661,7 @@ export default function HotelDetailView({ hotelId, onBack, onHotelUpdate }: Hote
                         }`}
                         title="Свободных комнат на этаже"
                       >
-                        {countsReady ? (freeByFloor[floor] || 0) : (
+                        {countsReady ? (freeByFloor[floor] || 0) : countsFailed ? '–' : (
                           <span className="h-3 w-3 animate-spin rounded-full border-2 border-white border-t-transparent" />
                         )}
                       </span>

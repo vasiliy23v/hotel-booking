@@ -137,3 +137,25 @@ export function FeedSkeleton({ rows = 5 }: { rows?: number }) {
     </div>
   );
 }
+
+// Заглушка плана этажа: показываем, пока не пришла реальная доступность комнат на выбранные даты
+export function PlanSkeleton() {
+  return (
+    <div
+      className="relative h-[420px] w-full overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-border dark:bg-card"
+      aria-busy="true"
+      aria-label="Проверяем свободные комнаты"
+    >
+      <div className="grid h-full grid-cols-3 gap-4 p-6 sm:grid-cols-4">
+        {Array.from({ length: 8 }).map((_, i) => (
+          <Skeleton key={i} className={`h-24 w-full rounded-xl ${tone}`} />
+        ))}
+      </div>
+      <div className="absolute inset-0 flex items-end justify-center pb-6">
+        <span className="rounded-full bg-white/90 px-4 py-1.5 text-sm font-medium text-[#6b4a36] shadow dark:bg-card/90">
+          Проверяем свободные комнаты…
+        </span>
+      </div>
+    </div>
+  );
+}
