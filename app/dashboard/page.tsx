@@ -1465,38 +1465,35 @@ export default function Dashboard() {
                                 )}
                               </div>
 
-                              <div className="mt-4 flex items-start justify-between gap-4">
-                                <div className="min-w-0">
-                                  <h3 className="text-2xl font-semibold text-[#2a1d15]">
-                                    {hotel.name}
-                                  </h3>
-                                  <p className="mt-1 text-lg text-[#6f5a4c]">
-                                    {hotel.address}
-                                  </p>
-                                </div>
-                                {minPrice > 0 && (
-                                  <div className="shrink-0 text-right">
-                                    <div className="text-xl font-semibold text-[#2a1d15]">
-                                      от € {minPrice}
-                                    </div>
-                                    <div className="text-base text-[#8a7566]">за ночь</div>
-                                  </div>
-                                )}
+                              <div className="mt-4 min-w-0">
+                                <h3 className="text-2xl font-semibold text-[#2a1d15]">
+                                  {hotel.name}
+                                </h3>
+                                <p className="mt-1 text-lg text-[#6f5a4c]">
+                                  {hotel.address}
+                                </p>
                               </div>
 
-                              <p className="mt-2 text-lg text-[#4a3a30]">
-                                {hotelRoomsCount}{" "}
-                                {hotelRoomsCount === 1 ? "номер" : hotelRoomsCount < 5 ? "номера" : "номеров"}
-                                {availableCount === null ? (
-                                  <span className="ml-2 inline-block h-4 w-20 animate-pulse rounded bg-[#efe3d6] align-middle" />
-                                ) : (
-                                  availableCount > 0 && (
-                                    <span className="font-semibold text-[#2f6b3a]">
-                                      {" · "}свободно {availableCount}
-                                    </span>
-                                  )
+                              <div className="mt-2 flex items-baseline justify-between gap-3">
+                                <p className="text-lg text-[#4a3a30]">
+                                  {hotelRoomsCount}{" "}
+                                  {hotelRoomsCount === 1 ? "номер" : hotelRoomsCount < 5 ? "номера" : "номеров"}
+                                  {availableCount === null ? (
+                                    <span className="ml-2 inline-block h-4 w-20 animate-pulse rounded bg-[#efe3d6] align-middle" />
+                                  ) : (
+                                    availableCount > 0 && (
+                                      <span className="font-semibold text-[#2f6b3a]">
+                                        {" · "}свободно {availableCount}
+                                      </span>
+                                    )
+                                  )}
+                                </p>
+                                {minPrice > 0 && (
+                                  <p className="shrink-0 whitespace-nowrap text-right text-lg text-[#8a7566]">
+                                    <span className="font-semibold text-[#2a1d15]">от € {minPrice}</span> за ночь
+                                  </p>
                                 )}
-                              </p>
+                              </div>
 
                               <div className="mt-auto pt-4">
                                 <button
