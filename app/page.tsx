@@ -7,6 +7,7 @@ import { serif } from '@/lib/fonts';
 import { api } from '@/lib/api';
 import { AuthTabs } from '@/components/AuthTabs';
 import { FloatingNotes } from '@/components/FloatingNotes';
+import { WalkingCat } from '@/components/WalkingCat';
 import { HeroGlow } from '@/components/HeroGlow';
 
 
@@ -94,6 +95,7 @@ export default function Home() {
         {/* Мягкое персиковое свечение */}
         <div className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-[#ffd9c2]/50 blur-3xl" aria-hidden="true" />
         <FloatingNotes />
+        <WalkingCat />
 
         {/* Иллюстрация сверху на телефоне */}
         <div className="relative h-52 w-full shrink-0 lg:hidden">

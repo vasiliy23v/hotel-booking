@@ -2,6 +2,7 @@
 import type { ReactNode } from 'react';
 import { serif } from '@/lib/fonts';
 import { FloatingNotes } from '@/components/FloatingNotes';
+import { WalkingCat } from '@/components/WalkingCat';
 import { HeroGlow } from '@/components/HeroGlow';
 
 interface AuthShellProps {
@@ -19,6 +20,7 @@ export function AuthShell({ title, subtitle, children, footer, tabs }: AuthShell
       <div className="relative flex min-h-screen w-full flex-col overflow-hidden lg:w-[42%] lg:shrink-0">
         <div className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-[#ffd9c2]/50 blur-3xl" aria-hidden="true" />
         <FloatingNotes />
+        <WalkingCat />
 
         <div className="relative h-52 w-full shrink-0 lg:hidden">
           <img src="/login-hero-v3.jpg" alt="" className="h-full w-full object-cover object-[30%_45%]" />
